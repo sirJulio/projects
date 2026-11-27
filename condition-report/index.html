@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f4f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121512" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Condition Report</title>
+<style>
+:root{
+  --bg:#f4f5f1;--paper:#fff;--ink:#20231f;--muted:#5f685c;--faint:#848c81;--line:#e3e6de;--line-strong:#cfd5c6;
+  --accent:#c5f277;--accent-ink:#263124;--tint:#edf3e3;--dot:#5b9a2a;--warn:#b5471b;--warn-tint:#fbeee7;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#121512;--paper:#1a1e1a;--ink:#eef1ea;--muted:#a6aea2;--faint:#7d857a;--line:#2a302a;--line-strong:#3a423a;
+  --accent:#c5f277;--accent-ink:#1c2618;--tint:#222a20;--dot:#9bd45a;--warn:#f08a5d;--warn-tint:#2e1f18}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px}
+.brand{font-weight:800;letter-spacing:-.3px;font-size:16px;line-height:1.1}
+.brand small{display:block;font:500 11px ui-monospace,Menlo,monospace;color:var(--faint);letter-spacing:.6px;text-transform:uppercase}
+.saved{font:500 12px ui-monospace,Menlo,monospace;color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.saved i{width:8px;height:8px;border-radius:50%;background:var(--dot)}
+.saved.off i{background:var(--warn)}
+h1{font-size:24px;letter-spacing:-.6px;margin:20px 0 4px}
+.lede{color:var(--muted);margin:0 0 8px;font-size:14px}
+section.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+section.card>h2{font-size:15px;margin:0 0 4px;letter-spacing:-.2px}
+section.card>p.sub{margin:0 0 12px;color:var(--muted);font-size:13px}
+.field{margin:14px 0 0}
+.field:first-of-type{margin-top:6px}
+label.q,.q{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.help{color:var(--faint);font-size:13px;margin:6px 0 0}
+textarea,input[type=text],input[type=email],input[type=url]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--dot);outline-offset:0;border-color:transparent}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.yn label,.checks label{display:flex;align-items:center;gap:10px;border:1px solid var(--line-strong);border-radius:10px;padding:11px 12px;cursor:pointer;background:var(--bg);font-size:15px;min-height:46px}
+.yn input,.checks input{width:20px;height:20px;accent-color:var(--dot);flex:0 0 auto;margin:0}
+.yn label:has(input:checked),.checks label:has(input:checked){border-color:var(--dot);background:var(--tint)}
+.checks{display:grid;gap:8px}
+button,.btn{font:inherit;font-size:15px;font-weight:600;border-radius:10px;padding:11px 14px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);cursor:pointer;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px}
+button.primary,.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.danger{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+button.danger.armed{background:var(--warn);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.note{font-size:13px;color:var(--muted);background:var(--tint);border-radius:10px;padding:10px 12px;margin:10px 0 0}
+.note.warn{background:var(--warn-tint);color:var(--ink)}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.photos figure{margin:0;position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--bg)}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.photos figcaption{position:absolute;left:0;right:0;bottom:0;font-size:10px;padding:2px 5px;background:#000a;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photos button{position:absolute;top:4px;right:4px;min-height:0;width:26px;height:26px;padding:0;border-radius:50%;background:#000a;color:#fff;border:0;font-size:14px}
+.photobtn{position:relative;overflow:hidden}
+.photobtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+select{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);width:100%}
+.tick{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.tick li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:6px 0;font-size:14px}
+.tick li b{white-space:nowrap}
+.tick li span{color:var(--muted)}
+.tick li.miss b{color:var(--warn)}
+nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+nav.bar .wrap{display:flex;gap:8px;padding:0}
+nav.bar .wrap>*{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw}
+.toast.show{opacity:1}
+.vehicle{font-weight:700;font-size:17px}
+.muted{color:var(--muted)}
+details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">Condition report<small>Share Bus · Step 3</small></div>
+  <div class="saved" id="saved"><i></i><span>Saved</span></div>
+</div></header>
+
+<main class="wrap">
+  <h1 id="title">Vehicle Condition Report Before Trip</h1>
+  <p class="lede">Every tap and keystroke saves to this phone straight away. You can close the tab, lose signal or let the phone sleep without losing anything.</p>
+
+  <section class="card" id="setup">
+    <h2>1. Load the prefilled link</h2>
+    <p class="sub">In the "Bus Handover Next Steps" email, long-press <b>condition report</b>, copy the link and paste it here. It fills in the vehicle, your email and the damage from Step 1.</p>
+    <div class="row">
+      <input type="url" id="prefill" placeholder="Paste the forms.zohopublic.com link" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="pasteBtn" type="button">Paste from clipboard</button>
+      <button id="loadBtn" type="button" class="primary">Load link</button>
+    </div>
+    <p class="note" id="loadedNote" hidden></p>
+  </section>
+
+  <form id="form" autocomplete="off" onsubmit="return false"></form>
+
+  <section class="card" id="photoCard">
+    <h2>Photos (kept on this phone)</h2>
+    <p class="sub">Jade asked for photos to stay out of the form because uploads crash it. Take them here for your own record of the bus's condition, then share or save them all at the end.</p>
+    <label class="q" for="photoArea">Photo of</label>
+    <select id="photoArea">
+      <option>Bus front</option><option>Bus back</option><option>Bus driver side</option><option>Bus passenger side</option>
+      <option>Windscreen</option><option>Trailer front</option><option>Trailer back</option><option>Trailer driver side</option>
+      <option>Trailer passenger side</option><option>Interior</option><option>Odometer / dash</option><option>Equipment</option><option>Other</option>
+    </select>
+    <div class="row" style="margin-top:8px">
+      <span class="btn primary photobtn">Take photo<input type="file" accept="image/*" capture="environment" id="camIn"></span>
+      <span class="btn photobtn">Choose photos<input type="file" accept="image/*" multiple id="pickIn"></span>
+    </div>
+    <div class="photos" id="photos"></div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" id="sharePhotos">Share / save all photos</button>
+    </div>
+  </section>
+
+  <section class="card" id="send">
+    <h2>2. Send it to Share Bus</h2>
+    <p class="sub">This opens the real Zoho form in a new tab with what it can take from a link already filled in. This page stays as it is, so nothing is lost if Zoho reloads. Check it over and press Submit in Zoho.</p>
+    <button type="button" class="primary" id="openZoho" style="width:100%">Open Zoho form with my answers</button>
+    <p class="note warn" id="noBase" hidden>Load the prefilled link from the email first (step 1), so this knows which form to open.</p>
+    <p class="note">Filled in by the link: <span id="viaLink">vehicle, email and the eight damage boxes</span>. Tick the rest in Zoho using this list. Long text has a copy button.</p>
+    <ul class="tick" id="tickList"></ul>
+    <div class="row" style="margin-top:12px">
+      <button type="button" id="copyAll">Copy full report as text</button>
+    </div>
+    <details style="margin-top:14px">
+      <summary>Start a new report</summary>
+      <p class="help">Clears the answers and the loaded link. Photos stay until you delete them.</p>
+      <button type="button" class="danger" id="clearBtn">Clear answers</button>
+      <button type="button" class="danger" id="clearPhotos">Delete all photos</button>
+    </details>
+  </section>
+</main>
+
+<nav class="bar"><div class="wrap">
+  <button type="button" id="jumpSend" class="primary">Send to Zoho</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ---------- The form, mirroring Zoho "Step 3: Vehicle Condition Report Before Trip" ----------
+   param = the Zoho prefill URL parameter. Only the ones Share Bus's own link uses are known.
+   Add more here once the real field names are known (see README in this folder). */
+const DEFAULT_FORM = 'https://forms.zohopublic.com/admin1608/form/Step3VehicleConditionReportBeforeTripduplicate/formperma/brLC3QAI93kz7Dy38fQMZXbuZcBCWfqJwC9Yzbc0gr4';
+const YN = ['Yes','No'];
+const SECTIONS = [
+  {title:'Vehicle', fields:[
+    {id:'vehiclename', param:'vehiclename', type:'text', label:'Vehicle name'},
+    {id:'email', param:'email', type:'email', label:'Your email'},
+  ]},
+  {title:'Bus exterior damage', sub:'Prefilled from Step 1. Update anything that has changed, because this copy goes to the next group.', fields:[
+    {id:'vehicle_front_damage', param:'vehicle_front_damage', type:'long', label:'Is there any exterior damage to the vehicle front?'},
+    {id:'vehicle_back_damage', param:'vehicle_back_damage', type:'long', label:'Is there any exterior damage to the vehicle back?'},
+    {id:'vehicle_driver_damage', param:'vehicle_driver_damage', type:'long', label:'Is there any exterior damage to the vehicle driver side?'},
+    {id:'vehicle_passenger_damage', param:'vehicle_passenger_damage', type:'long', label:'Is there any exterior damage to the vehicle passenger side?'},
+  ]},
+  {title:'Trailer exterior damage', fields:[
+    {id:'trailer_front_damage', param:'trailer_front_damage', type:'long', label:'Is there any exterior damage to the trailer front?'},
+    {id:'trailer_back_damage', param:'trailer_back_damage', type:'long', label:'Is there any exterior damage to the trailer back?'},
+    {id:'trailer_driver_damage', param:'trailer_driver_damage', type:'long', label:'Is there any exterior damage to the trailer driver side?'},
+    {id:'trailer_passenger_damage', param:'trailer_passenger_damage', type:'long', label:'Is there any exterior damage to the trailer passenger side?'},
+  ]},
+  {title:'Checks', fields:[
+    {id:'sliding_door', type:'yn', short:'Sliding door and esky slide well', label:'Does the sliding door of the bus and esky slide well?'},
+    {id:'trailer_doors', type:'yn', short:'Trailer doors and locks work', label:'Do the trailer doors open easily and do the locks work properly?'},
+    {id:'windscreen', type:'yn', short:'Windscreen damage', label:'Is there any damage on the windscreen?'},
+    {id:'gas_stove', type:'yn', short:'Gas stove working', label:'Is the gas stove working?', help:'Light both burners to check. Close the gas bottle valve and burners valve.'},
+    {id:'tents', type:'yn', short:'Tents good and clean', label:'Are the tents in good condition and clean?'},
+    {id:'mattresses', type:'yn', short:'Mattresses good and clean', label:'Are the mattresses in good condition and clean?', help:'Squeeze all the air out, close the valve and leave them a few hours. If one inflates by itself it has a hole or a faulty valve and must be replaced.'},
+  ]},
+  {title:'Mechanical checks', fields:[
+    {id:'mechanical', type:'checks', short:'Mechanical checks', label:'Mechanical checks', options:[
+      'Oil levels are good','Coolant levels are good','All lights and indicators on the bus are working',
+      'All lights and indicators on the trailer are working','The bus has been serviced in the last 10,000 kms']},
+  ]},
+  {title:'Other issues', fields:[
+    {id:'other_issues', type:'long', short:'Other issues', label:'Are there any other issues with the bus and trailer?'},
+  ]},
+  {title:'Cleaning', fields:[
+    {id:'clean', type:'checks', short:'Is the bus clean', label:'Is the bus clean?', help:'Clean (vacuum, wipe, wash, tidy up) any areas that are not properly cleaned.', options:[
+      'External bus is clean','External trailer is clean','Drivers cabin is clean','Drivers cabin floor is clean',
+      'Passenger area seats are clean','Passenger area floor is clean','Passenger area internal doors are clean',
+      'Internal trailer is clean','Gas stove, gas stove holder, and camping butane stove are clean','Windows and mirrors are clean']},
+  ]},
+];
+const FIELDS = SECTIONS.flatMap(s => s.fields);
+const KEY = 'sharebus-step3-v1';
+
+/* ---------- storage ---------- */
+let state = {v:{}, base:'', loadedAt:''};
+const $ = s => document.querySelector(s);
+const savedEl = $('#saved');
+function lsGet(){ try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e){ return null; } }
+function persist(){
+  state.savedAt = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(state)); savedEl.classList.remove('off'); savedEl.querySelector('span').textContent = 'Saved'; }
+  catch(e){ savedEl.classList.add('off'); savedEl.querySelector('span').textContent = 'Not saving!'; }
+}
+const loaded = lsGet(); if (loaded && loaded.v) state = loaded;
+
+/* ---------- render ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderForm(){
+  const form = $('#form'); let html = '';
+  SECTIONS.forEach((s, si) => {
+    html += `<section class="card"><h2>${esc(s.title)}</h2>${s.sub ? `<p class="sub">${esc(s.sub)}</p>` : ''}`;
+    s.fields.forEach(f => {
+      const v = state.v[f.id];
+      html += `<div class="field" data-f="${f.id}">`;
+      if (f.type === 'text' || f.type === 'email') {
+        html += `<label class="q" for="f_${f.id}">${esc(f.label)}</label><input type="${f.type}" id="f_${f.id}" data-k="${f.id}" value="${esc(v || '')}" autocapitalize="${f.type==='email'?'off':'sentences'}">`;
+      } else if (f.type === 'long') {
+        html += `<label class="q" for="f_${f.id}">${esc(f.label)}</label><textarea id="f_${f.id}" data-k="${f.id}" rows="3">${esc(v || '')}</textarea>`;
+      } else if (f.type === 'yn') {
+        html += `<span class="q">${esc(f.label)}</span><div class="yn">` + YN.map(o =>
+          `<label><input type="radio" name="${f.id}" data-k="${f.id}" value="${o}" ${v===o?'checked':''}>${o}</label>`).join('') + `</div>`;
+      } else if (f.type === 'checks') {
+        const arr = Array.isArray(v) ? v : [];
+        html += `<span class="q">${esc(f.label)}</span><div class="checks">` + f.options.map(o =>
+          `<label><input type="checkbox" data-k="${f.id}" value="${esc(o)}" ${arr.includes(o)?'checked':''}>${esc(o)}</label>`).join('') + `</div>`;
+      }
+      if (f.help) html += `<p class="help">${esc(f.help)}</p>`;
+      html += `</div>`;
+    });
+    html += `</section>`;
+  });
+  form.innerHTML = html;
+  const vn = state.v.vehiclename;
+  $('#title').textContent = vn ? vn : 'Vehicle Condition Report Before Trip';
+  renderLoaded(); renderTick();
+}
+function readField(id){
+  const f = FIELDS.find(x => x.id === id);
+  if (f.type === 'yn') { const c = document.querySelector(`input[name="${id}"]:checked`); return c ? c.value : ''; }
+  if (f.type === 'checks') return [...document.querySelectorAll(`input[type=checkbox][data-k="${id}"]:checked`)].map(i => i.value);
+  return document.getElementById('f_' + id).value;
+}
+$('#form').addEventListener('input', e => {
+  const k = e.target.dataset.k; if (!k) return;
+  state.v[k] = readField(k); persist();
+  if (k === 'vehiclename') $('#title').textContent = state.v[k] || 'Vehicle Condition Report Before Trip';
+  renderTick();
+});
+$('#form').addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; state.v[k] = readField(k); persist(); renderTick(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persist(); });
+window.addEventListener('pagehide', persist);
+
+/* ---------- prefill link ---------- */
+function loadLink(raw){
+  raw = (raw || '').trim();
+  let u; try { u = new URL(raw); } catch(e){ toast('That doesn’t look like a link'); return; }
+  if (!/zoho/i.test(u.hostname)) { toast('That isn’t a Zoho form link'); return; }
+  const anyFilled = FIELDS.some(f => { const v = state.v[f.id]; return Array.isArray(v) ? v.length : v; });
+  if (anyFilled && !confirmTwice('loadBtn')) return;
+  let n = 0;
+  u.searchParams.forEach((val, key) => {
+    const f = FIELDS.find(x => x.param === key);
+    if (f) { state.v[f.id] = val; n++; }
+  });
+  state.base = u.origin + u.pathname; state.loadedAt = new Date().toISOString();
+  persist(); renderForm(); $('#prefill').value = '';
+  toast(`Loaded ${n} prefilled answers`);
+}
+let armed = {};
+function confirmTwice(id){
+  if (armed[id]) { armed[id] = false; return true; }
+  armed[id] = true; toast('This overwrites the vehicle, email and damage answers. Tap Load again to confirm.');
+  setTimeout(() => armed[id] = false, 4000); return false;
+}
+function renderLoaded(){
+  const n = $('#loadedNote');
+  if (state.loadedAt) {
+    n.hidden = false;
+    n.textContent = `Link loaded ${new Date(state.loadedAt).toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}. Your edits below are saved on top of it.`;
+  } else n.hidden = true;
+}
+$('#loadBtn').onclick = () => loadLink($('#prefill').value);
+$('#pasteBtn').onclick = async () => {
+  try { const t = await navigator.clipboard.readText(); $('#prefill').value = t; loadLink(t); }
+  catch(e){ toast('Long-press the box and choose Paste instead'); $('#prefill').focus(); }
+};
+// Also accept the Zoho query string on this page's own URL
+if (location.search.length > 1) {
+  const p = new URLSearchParams(location.search);
+  if ([...p.keys()].some(k => FIELDS.some(f => f.param === k))) {
+    loadLink(DEFAULT_FORM + location.search);
+    history.replaceState(null, '', location.pathname);
+  }
+}
+
+/* ---------- export ---------- */
+function zohoUrl(){
+  const base = state.base || DEFAULT_FORM;
+  const p = new URLSearchParams();
+  FIELDS.forEach(f => {
+    if (!f.param) return;
+    const v = state.v[f.id];
+    if (Array.isArray(v)) { if (v.length) p.set(f.param, v.join(',')); }
+    else if (v) p.set(f.param, v);
+  });
+  return base + '?' + p.toString();
+}
+function renderTick(){
+  const ul = $('#tickList'); let html = '';
+  FIELDS.filter(f => !f.param).forEach(f => {
+    const v = state.v[f.id];
+    if (f.type === 'yn') html += `<li class="${v?'':'miss'}"><span>${esc(f.short)}</span><b>${esc(v || 'not answered')}</b></li>`;
+    else if (f.type === 'checks') {
+      const arr = Array.isArray(v) ? v : [];
+      const left = f.options.filter(o => !arr.includes(o));
+      html += `<li class="${left.length?'miss':''}"><span>${esc(f.short)}</span><b>${arr.length}/${f.options.length} ticked</b></li>`;
+      if (left.length) html += `<li><span style="font-size:12px">Not ticked: ${esc(left.join('; '))}</span></li>`;
+    } else if (f.type === 'long') {
+      html += `<li><span>${esc(f.short)}: ${esc(v || 'none')}</span>${v ? `<button type="button" data-copy="${f.id}" style="min-height:34px;padding:4px 10px;font-size:13px">Copy</button>` : ''}</li>`;
+    }
+  });
+  ul.innerHTML = html;
+  $('#noBase').hidden = !!state.base;
+}
+$('#tickList').addEventListener('click', e => { const id = e.target.dataset.copy; if (id) copy(state.v[id] || ''); });
+$('#openZoho').onclick = () => {
+  if (!state.base) { $('#noBase').hidden = false; $('#setup').scrollIntoView({behavior:'smooth'}); toast('Load the link from the email first'); return; }
+  persist(); window.open(zohoUrl(), '_blank', 'noopener');
+};
+function reportText(){
+  const out = [`Vehicle Condition Report Before Trip`, state.v.vehiclename || '', ''];
+  FIELDS.forEach(f => {
+    if (f.id === 'vehiclename') return;
+    const v = state.v[f.id];
+    if (f.type === 'checks') { const arr = Array.isArray(v)?v:[]; out.push(f.label); f.options.forEach(o => out.push(`  [${arr.includes(o)?'x':' '}] ${o}`)); }
+    else out.push(`${f.label}\n  ${(v || '').toString().replace(/\n/g,'\n  ') || '(blank)'}`);
+  });
+  return out.join('\n');
+}
+$('#copyAll').onclick = () => copy(reportText());
+$('#jumpSend').onclick = () => $('#send').scrollIntoView({behavior:'smooth'});
+$('#clearBtn').onclick = e => {
+  const b = e.currentTarget;
+  if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Tap again to clear'; setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Clear answers'; }, 4000); return; }
+  state = {v:{}, base:'', loadedAt:''}; persist(); renderForm(); b.classList.remove('armed'); b.textContent = 'Clear answers'; toast('Cleared'); window.scrollTo(0,0);
+};
+
+async function copy(t){
+  try { await navigator.clipboard.writeText(t); toast('Copied'); }
+  catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); toast('Copied');}catch(_){toast('Copy failed');} ta.remove(); }
+}
+let tt; function toast(m){ const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2600); }
+
+/* ---------- photos (IndexedDB) ---------- */
+let dbp;
+function db(){
+  if (!dbp) dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('sharebus-photos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('photos', {keyPath:'id'});
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  return dbp;
+}
+async function tx(mode, fn){ const d = await db(); return new Promise((res, rej) => { const t = d.transaction('photos', mode); const s = t.objectStore('photos'); const out = fn(s); t.oncomplete = () => res(out && out.result !== undefined ? out.result : out); t.onerror = () => rej(t.error); }); }
+const allPhotos = () => tx('readonly', s => s.getAll());
+async function shrink(file){
+  try {
+    const bmp = await createImageBitmap(file, {imageOrientation:'from-image'});
+    const max = 2000, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width*k); c.height = Math.round(bmp.height*k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise(r => c.toBlob(b => r(b || file), 'image/jpeg', 0.82));
+  } catch(e){ return file; }
+}
+async function addPhotos(files){
+  const area = $('#photoArea').value;
+  for (const f of files) {
+    const blob = await shrink(f);
+    const ts = Date.now();
+    await tx('readwrite', s => s.put({id: ts + '-' + Math.random().toString(36).slice(2,7), area, ts, blob}));
+  }
+  renderPhotos(); toast(files.length > 1 ? `${files.length} photos saved` : 'Photo saved');
+}
+let urls = [];
+async function renderPhotos(){
+  urls.forEach(URL.revokeObjectURL); urls = [];
+  let list = []; try { list = await allPhotos(); } catch(e){}
+  list.sort((a,b) => a.ts - b.ts);
+  $('#photos').innerHTML = list.map(p => { const u = URL.createObjectURL(p.blob); urls.push(u);
+    return `<figure><img src="${u}" alt="${esc(p.area)}" loading="lazy"><figcaption>${esc(p.area)}</figcaption><button type="button" data-del="${p.id}" aria-label="Delete photo">×</button></figure>`; }).join('');
+  $('#sharePhotos').textContent = list.length ? `Share / save all ${list.length} photos` : 'Share / save all photos';
+}
+$('#photos').addEventListener('click', async e => {
+  const id = e.target.dataset.del; if (!id) return;
+  if (e.target.dataset.armed !== '1') { e.target.dataset.armed = '1'; e.target.textContent = '?'; e.target.style.background = 'var(--warn)'; setTimeout(() => { e.target.dataset.armed=''; e.target.textContent='×'; e.target.style.background=''; }, 3000); return; }
+  await tx('readwrite', s => s.delete(id)); renderPhotos();
+});
+$('#camIn').onchange = e => { if (e.target.files.length) addPhotos([...e.target.files]); e.target.value = ''; };
+$('#pickIn').onchange = e => { if (e.target.files.length) addPhotos([...e.target.files]); e.target.value = ''; };
+function fname(p, i){
+  const v = (state.v.vehiclename || 'bus').split('(')[0].trim().replace(/\W+/g,'-');
+  const d = new Date(p.ts); const pad = n => String(n).padStart(2,'0');
+  return `${v}-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${String(i+1).padStart(2,'0')}-${p.area.replace(/\W+/g,'-')}.jpg`;
+}
+$('#sharePhotos').onclick = async () => {
+  const list = (await allPhotos()).sort((a,b) => a.ts - b.ts);
+  if (!list.length) { toast('No photos yet'); return; }
+  const files = list.map((p,i) => new File([p.blob], fname(p,i), {type:'image/jpeg'}));
+  if (navigator.canShare && navigator.canShare({files})) {
+    try { await navigator.share({files, title: (state.v.vehiclename || 'Bus') + ' condition photos'}); return; }
+    catch(e){ if (e.name === 'AbortError') return; }
+  }
+  for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); await new Promise(r => setTimeout(r, 350)); }
+};
+$('#clearPhotos').onclick = async e => {
+  const b = e.currentTarget;
+  if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Tap again to delete all'; setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Delete all photos'; }, 4000); return; }
+  await tx('readwrite', s => s.clear()); b.classList.remove('armed'); b.textContent = 'Delete all photos'; renderPhotos(); toast('Photos deleted');
+};
+
+/* ---------- go ---------- */
+renderForm(); renderPhotos();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
