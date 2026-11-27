@@ -77,6 +77,10 @@ nav.bar .wrap>*{flex:1}
 .vehicle{font-weight:700;font-size:17px}
 .muted{color:var(--muted)}
 details summary{cursor:pointer;font-weight:600}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 0}
+.switch a{text-decoration:none;text-align:center;padding:9px 8px;border-radius:10px;border:1px solid var(--line-strong);color:var(--muted);font-size:14px;font-weight:600;background:var(--paper)}
+.switch a[aria-current]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.switch small{display:block;font:500 10px ui-monospace,Menlo,monospace;letter-spacing:.6px;text-transform:uppercase;opacity:.8}
 </style>
 </head>
 <body>
@@ -86,6 +90,10 @@ details summary{cursor:pointer;font-weight:600}
 </div></header>
 
 <main class="wrap">
+  <nav class="switch" aria-label="Share Bus forms">
+    <a href="../equipment-list/"><small>Step 2</small>Equipment list</a>
+    <a href="./" aria-current="page"><small>Step 3</small>Condition report</a>
+  </nav>
   <h1 id="title">Vehicle Condition Report Before Trip</h1>
   <p class="lede">Every tap and keystroke saves to this phone straight away. You can close the tab, lose signal or let the phone sleep without losing anything.</p>
 
@@ -100,6 +108,7 @@ details summary{cursor:pointer;font-weight:600}
       <button id="loadBtn" type="button" class="primary">Load link</button>
     </div>
     <p class="note" id="loadedNote" hidden></p>
+    <p class="note warn" id="wrongNote" hidden></p>
   </section>
 
   <form id="form" autocomplete="off" onsubmit="return false"></form>
@@ -261,6 +270,12 @@ function loadLink(raw){
   raw = (raw || '').trim();
   let u; try { u = new URL(raw); } catch(e){ toast('That doesn’t look like a link'); return; }
   if (!/zoho/i.test(u.hostname)) { toast('That isn’t a Zoho form link'); return; }
+  $('#wrongNote').hidden = true;
+  if (/Step2|Equipment/i.test(u.pathname)) {
+    const w = $('#wrongNote'); w.hidden = false;
+    w.innerHTML = 'That\u2019s the <b>Step 2 equipment list</b> link, not the condition report. <a class="btn primary" style="margin-top:8px;width:100%" href="../equipment-list/?link=' + encodeURIComponent(raw) + '">Open it in the equipment list page</a>';
+    return;
+  }
   const anyFilled = FIELDS.some(f => { const v = state.v[f.id]; return Array.isArray(v) ? v.length : v; });
   if (anyFilled && !confirmTwice('loadBtn')) return;
   let n = 0;
@@ -293,7 +308,8 @@ $('#pasteBtn').onclick = async () => {
 // Also accept the Zoho query string on this page's own URL
 if (location.search.length > 1) {
   const p = new URLSearchParams(location.search);
-  if ([...p.keys()].some(k => FIELDS.some(f => f.param === k))) {
+  if (p.get('link')) { history.replaceState(null, '', location.pathname); setTimeout(() => loadLink(p.get('link')), 0); }
+  else if ([...p.keys()].some(k => FIELDS.some(f => f.param === k))) {
     loadLink(DEFAULT_FORM + location.search);
     history.replaceState(null, '', location.pathname);
   }

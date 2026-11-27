@@ -9,6 +9,7 @@ The source for **projects.jdunne.au**: a landing page that navigates to the apps
 | `index.html` | The landing page: a card for each live app |
 | `framewise/index.html` | Framewise, a video study workspace |
 | `condition-report/` | Share Bus Step 3 condition report: autosaves on the phone, works offline, keeps photos locally, then opens the Zoho form prefilled. Not linked from the landing page. Bump `VERSION` in its `sw.js` when you change it |
+| `equipment-list/` | Share Bus Step 2 equipment and consumables count (items from the 6 Nov 2026 Susie list): autosaves, works offline, shows short items, opens the Zoho form. Not linked from the landing page. Bump `VERSION` in its `sw.js` when you change it |
 | `planit/buildexamples.html` | planit build cost examples (estimated totals only). Not linked from the landing page |
 
 Each app lives in its own folder and is served at `projects.jdunne.au/<folder>/`.

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#eef4fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11161b" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Equipment List</title>
+<style>
+:root{
+  --bg:#eef4fa;--paper:#fff;--ink:#1d232a;--muted:#5a6672;--faint:#808b96;--line:#dde5ee;--line-strong:#c6d2de;
+  --accent:#8fd0ff;--accent-ink:#0f2a3d;--tint:#e3f1fc;--dot:#2a7fc0;--ok:#4f9a2a;--ok-tint:#ecf5e3;--warn:#b5471b;--warn-tint:#fbeee7;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#11161b;--paper:#182028;--ink:#e9eff5;--muted:#a3afba;--faint:#7b8792;--line:#26313b;--line-strong:#35424e;
+  --accent:#8fd0ff;--accent-ink:#0b2232;--tint:#1c2a36;--dot:#6cbcf5;--ok:#9bd45a;--ok-tint:#1e2a1a;--warn:#f08a5d;--warn-tint:#2e1f18}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px}
+.brand{font-weight:800;letter-spacing:-.3px;font-size:16px;line-height:1.1}
+.brand small{display:block;font:500 11px ui-monospace,Menlo,monospace;color:var(--faint);letter-spacing:.6px;text-transform:uppercase}
+.saved{font:500 12px ui-monospace,Menlo,monospace;color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.saved i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.saved.off i{background:var(--warn)}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 0}
+.switch a{text-decoration:none;text-align:center;padding:9px 8px;border-radius:10px;border:1px solid var(--line-strong);color:var(--muted);font-size:14px;font-weight:600;background:var(--paper)}
+.switch a[aria-current]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.switch small{display:block;font:500 10px ui-monospace,Menlo,monospace;letter-spacing:.6px;text-transform:uppercase;opacity:.8}
+h1{font-size:24px;letter-spacing:-.6px;margin:18px 0 4px}
+.lede{color:var(--muted);margin:0 0 8px;font-size:14px}
+section.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+section.card>h2{font-size:15px;margin:0 0 4px}
+p.sub{margin:0 0 12px;color:var(--muted);font-size:13px}
+input[type=url],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--dot);outline-offset:0;border-color:transparent}
+button,.btn{font:inherit;font-size:15px;font-weight:600;border-radius:10px;padding:11px 14px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);cursor:pointer;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px}
+button.primary,.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.danger{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+button.danger.armed{background:var(--warn);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.note{font-size:13px;color:var(--muted);background:var(--tint);border-radius:10px;padding:10px 12px;margin:10px 0 0}
+.note.warn{background:var(--warn-tint);color:var(--ink)}
+details.grp{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
+details.grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;font-weight:700}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary .prog{font:500 12px ui-monospace,Menlo,monospace;color:var(--muted);white-space:nowrap}
+details.grp.done>summary .prog{color:var(--ok)}
+details.grp.short>summary .prog{color:var(--warn)}
+.grp-actions{display:flex;justify-content:flex-end;padding:0 16px 6px}
+.grp-actions button{min-height:36px;padding:6px 12px;font-size:13px}
+.item{display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid var(--line)}
+.item .nm{flex:1;min-width:0;font-size:15px}
+.item .nm small{display:block;color:var(--faint);font-size:12px}
+.item.ok{background:var(--ok-tint)}
+.item.short{background:var(--warn-tint)}
+.item.short .nm small{color:var(--warn);font-weight:600}
+.step{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.step button{width:44px;height:44px;min-height:0;padding:0;font-size:20px;border-radius:10px}
+.step input{width:52px;height:44px;text-align:center;font:600 17px system-ui,sans-serif;border:1px solid var(--line-strong);border-radius:10px;background:var(--bg);color:var(--ink);-moz-appearance:textfield}
+.step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.step .all{width:auto;padding:0 10px;font-size:13px}
+.tick{list-style:none;padding:0;margin:10px 0 0}
+.tick li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:5px 0;font-size:14px}
+.tick li.h{font-weight:700;border:0;padding-top:12px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.tick li b{white-space:nowrap}
+.tick li.short b{color:var(--warn)}
+.tick li.blank b{color:var(--faint)}
+nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+nav.bar .wrap{display:flex;gap:8px;padding:0}
+nav.bar .wrap>*{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw}
+.toast.show{opacity:1}
+.help{color:var(--faint);font-size:13px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">Equipment list<small>Share Bus · Step 2</small></div>
+  <div class="saved" id="saved"><i></i><span>Saved</span></div>
+</div></header>
+
+<main class="wrap">
+  <nav class="switch" aria-label="Share Bus forms">
+    <a href="./" aria-current="page"><small>Step 2</small>Equipment list</a>
+    <a href="../condition-report/"><small>Step 3</small>Condition report</a>
+  </nav>
+  <h1 id="title">Equipment and Consumables List</h1>
+  <p class="lede">Count as you go. Every tap saves to this phone straight away, even with no signal.</p>
+
+  <section class="card" id="setup">
+    <h2>1. Load the Step 2 link</h2>
+    <p class="sub">From the "Handover Forms" email, copy the <b>Step 2: Equipment and Consumables List</b> link and paste it here, so the Send button opens the right form for this bus.</p>
+    <input type="url" id="prefill" placeholder="Paste the Step 2 forms.zohopublic.com link" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="row" style="margin-top:8px">
+      <button id="pasteBtn" type="button">Paste from clipboard</button>
+      <button id="loadBtn" type="button" class="primary">Load link</button>
+    </div>
+    <p class="note" id="loadedNote" hidden></p>
+    <p class="note warn" id="wrongNote" hidden></p>
+  </section>
+
+  <div id="groups"></div>
+
+  <section class="card">
+    <h2>Notes</h2>
+    <p class="sub">Anything to replace or follow up, such as broken or missing items.</p>
+    <textarea id="notes" rows="3"></textarea>
+  </section>
+
+  <section class="card" id="send">
+    <h2>2. Send it to Share Bus</h2>
+    <p class="sub">Opens the real Zoho form in a new tab. Read your counts off the list below as you fill it in. This page stays as it is, so nothing is lost if Zoho reloads. Press Submit in Zoho when done.</p>
+    <button type="button" class="primary" id="openZoho" style="width:100%">Open Zoho equipment form</button>
+    <p class="note warn" id="noBase" hidden>Load the Step 2 link from the email first (step 1), so this opens the form for this bus.</p>
+    <div class="row" style="margin-top:8px">
+      <button type="button" id="copyShort">Copy short items list</button>
+      <button type="button" id="copyAll">Copy all counts</button>
+    </div>
+    <ul class="tick" id="tickList"></ul>
+    <details style="margin-top:14px">
+      <summary>Start a new count</summary>
+      <p class="help">Clears all counts, notes and the loaded link.</p>
+      <button type="button" class="danger" id="clearBtn">Clear everything</button>
+    </details>
+  </section>
+</main>
+
+<nav class="bar"><div class="wrap">
+  <button type="button" id="jumpSend" class="primary">Send to Zoho</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* Items and expected quantities from the Susie Equipment and Consumables List, 6 Nov 2026. */
+const GROUPS = [["Kitchen 01 Box", [["Kitchen 01 Box (Storage Box)", 1], ["Chef Knife", 2], ["Peeler", 1], ["Scissors", 2], ["Grater", 1], ["Wooden Spoons", 2], ["BBQ Tool Kit", 1], ["Can Opener", 1], ["Spatula", 1], ["Chopping Board", 3], ["Medium Saucepan", 1], ["Large Saucepan", 1], ["Serving Spoon", 2], ["Spaghetti Spoon", 1], ["Flipper", 3], ["Masher", 1], ["Tongs", 1], ["Universal Lid", 1], ["Frying Pan 28", 1], ["Frying Pan 30", 1]]], ["Kitchen 02 Box", [["Kitchen 02 Box (Storage Box)", 1], ["Serving Bowl", 1], ["Multi Cooker", 1], ["Cups", 14], ["Plates", 14], ["Bowls", 14], ["Spoons", 16], ["Forks", 16], ["Steak Knives", 12], ["Butter Knives", 4], ["Container for Cutlery", 1]]], ["Kitchen 03 Box", [["Kitchen 03 Box (Storage Box)", 1], ["Storage Containers", 6], ["Colander", 1], ["Alfoil", 1], ["Pepper", 1], ["Salt", 1], ["Olive Oil", 1]]], ["Breakfast Box", [["Breakfast Box (Storage Box)", 1], ["Butane Stove", 1], ["Moka Coffee Pot", 1], ["Butane Cans", 6]]], ["Games Box", [["Games Box (Storage Box)", 1], ["Hammock", 1], ["Snorkel and Mask", 6], ["Uno Cards", 1], ["Playing Cards", 2], ["Frisbee", 1], ["Soccer Ball", 1], ["Beach Ball", 1], ["Small Football", 1], ["Ball Pump", 1], ["Inflatable Needles Kit", 2]]], ["Cleaning Box", [["Cleaning Box (Storage Box)", 1], ["Tea Towels", 10], ["Dustpan and Brush", 2], ["Spray and Wipe", 1], ["Bug Repellent", 1], ["Toilet Paper", 10], ["Lighter", 3], ["Rubbish Bags", 10], ["Washing Powder for Clothes (500g)", 1], ["Sponges", 6], ["Dishwashing Liquid", 1], ["Paper Towel", 1], ["Clothes Pegs", 1]]], ["Sleep Box", [["Sleep Box (Storage Box)", 1], ["Self Inflating Pillows", 14]]], ["Electrical Box", [["Electrical Box (Storage Box)", 1], ["Portable Lanterns", 4], ["Handheld Lights", 2], ["Power Board", 1], ["Extension Cord", 1], ["Rope for Clothes", 1], ["Water Tank Tap (Already on the Tank)", 4], ["Cloth Tape", 1], ["Cable Ties", 10]]], ["Mechanical Box", [["Mechanical Box (Storage Box)", 1], ["Tool Kit", 1], ["Saw", 1], ["Tool to Remove Tyre", 1], ["Bottle Jack", 1], ["Jumper Leads", 1], ["Wheel Clamp", 1]]], ["Tent Accessory Box", [["Tent Accessory Box (Storage Box)", 1], ["Bag", 1], ["Tent Pegs", 50], ["Rubber Mallets", 3], ["Red Caps", 5], ["Yellow Caps", 5], ["Trailer Blocks", 2]]], ["Equipment Inside Trailer", [["4 Person Canvas Tents", 4], ["Extending Tent Poles", 6], ["Self Inflating Mattresses", 12], ["85L Dometic Esky", 1], ["Grill Plate 1", 1], ["48L Storage Box (Empty for Food)", 1], ["Folding Tables", 2], ["Folding Benches", 4], ["Bus Spare Tyre", 1], ["Trailer Spare Tyre", 1], ["Gas Stove and Metal Box", 1], ["Broom", 1], ["Camping Shovel", 1], ["Dishwashing Bucket", 2], ["Water Tanks", 4]]], ["Equipment Outside Trailer", [["20L Diesel Tanks", 2], ["Gas Bottles", 2], ["Padlocks", 5]]], ["Equipment Inside Bus", [["First Aid Kit", 2], ["Power Inverter", 1], ["Power Board", 1], ["Aux Cord", 1], ["Micro USB Cable", 1], ["USB C Cable", 1], ["Phone Holder", 1], ["Sunscreen", 2]]], ["Folders", [["Trip Information Folder (Blue Folder)", 1], ["Folder With Credit Card", 1]]]];
+const KEY = 'sharebus-step2-v1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id = (g, i) => g + '|' + i;
+
+let state = {c:{}, notes:'', link:'', vehicle:'', loadedAt:'', open:{}};
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.c) state = Object.assign(state, s); } catch(e){}
+const savedEl = $('#saved');
+function persist(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); savedEl.classList.remove('off'); savedEl.querySelector('span').textContent = 'Saved'; }
+  catch(e){ savedEl.classList.add('off'); savedEl.querySelector('span').textContent = 'Not saving!'; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persist(); });
+window.addEventListener('pagehide', persist);
+
+function status(n, exp){ return n === undefined || n === '' ? 'blank' : (n < exp ? 'short' : 'ok'); }
+function renderGroups(){
+  let h = '';
+  GROUPS.forEach(([g, items], gi) => {
+    h += `<details class="grp" data-g="${gi}" ${state.open[gi] ? 'open' : ''}><summary><span>${esc(g)}</span><span class="prog"></span></summary>
+      <div class="grp-actions"><button type="button" data-all="${gi}">All here: fill expected counts</button></div>`;
+    items.forEach(([name, exp], ii) => {
+      const k = id(gi, ii), v = state.c[k];
+      h += `<div class="item" data-k="${k}"><div class="nm">${esc(name)}<small>expected ${exp}</small></div>
+        <div class="step"><button type="button" data-d="-1" aria-label="One less">−</button>
+        <input type="number" inputmode="numeric" min="0" data-k="${k}" value="${v === undefined ? '' : v}" aria-label="${esc(name)} count">
+        <button type="button" data-d="1" aria-label="One more">+</button></div></div>`;
+    });
+    h += '</details>';
+  });
+  $('#groups').innerHTML = h;
+  GROUPS.forEach((_, gi) => paintGroup(gi));
+}
+function paintItem(row){
+  const [gi, ii] = row.dataset.k.split('|').map(Number);
+  const exp = GROUPS[gi][1][ii][1], v = state.c[row.dataset.k];
+  const st = status(v, exp);
+  row.classList.toggle('ok', st === 'ok'); row.classList.toggle('short', st === 'short');
+  row.querySelector('small').textContent = st === 'short' ? `expected ${exp} · ${exp - v} short` : st === 'ok' && v > exp ? `expected ${exp} · ${v - exp} extra` : `expected ${exp}`;
+}
+function paintGroup(gi){
+  const el = document.querySelector(`details.grp[data-g="${gi}"]`); if (!el) return;
+  const items = GROUPS[gi][1]; let done = 0, short = 0;
+  items.forEach(([n, exp], ii) => { const v = state.c[id(gi, ii)]; if (v !== undefined && v !== '') { done++; if (v < exp) short++; } });
+  el.querySelectorAll('.item').forEach(paintItem);
+  el.classList.toggle('done', done === items.length && !short); el.classList.toggle('short', short > 0);
+  el.querySelector('.prog').textContent = `${done}/${items.length}` + (short ? ` · ${short} short` : done === items.length ? ' ✓' : '');
+}
+function setCount(k, v){
+  if (v === '' || v === null || isNaN(v)) delete state.c[k]; else state.c[k] = Math.max(0, Math.round(v));
+  persist(); paintGroup(Number(k.split('|')[0])); renderTick();
+}
+$('#groups').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.all !== undefined) {
+    const gi = Number(b.dataset.all);
+    GROUPS[gi][1].forEach(([n, exp], ii) => { const k = id(gi, ii); if (state.c[k] === undefined) state.c[k] = exp; });
+    persist(); document.querySelectorAll(`details[data-g="${gi}"] input`).forEach(i => { i.value = state.c[i.dataset.k]; });
+    paintGroup(gi); renderTick(); toast('Filled the blank ones with expected counts'); return;
+  }
+  if (b.dataset.d) {
+    const row = b.closest('.item'), k = row.dataset.k, inp = row.querySelector('input');
+    const [gi, ii] = k.split('|').map(Number); const exp = GROUPS[gi][1][ii][1];
+    const cur = state.c[k]; const next = cur === undefined ? (Number(b.dataset.d) > 0 ? exp : Math.max(0, exp - 1)) : cur + Number(b.dataset.d);
+    inp.value = Math.max(0, next); setCount(k, Math.max(0, next));
+  }
+});
+$('#groups').addEventListener('input', e => { const k = e.target.dataset.k; if (k) setCount(k, e.target.value === '' ? '' : Number(e.target.value)); });
+$('#groups').addEventListener('toggle', e => { const g = e.target.dataset && e.target.dataset.g; if (g !== undefined) { state.open[g] = e.target.open; persist(); } }, true);
+$('#notes').value = state.notes || '';
+$('#notes').addEventListener('input', e => { state.notes = e.target.value; persist(); renderTick(); });
+
+/* link */
+function loadLink(raw){
+  raw = (raw || '').trim(); $('#wrongNote').hidden = true;
+  let u; try { u = new URL(raw); } catch(e){ toast('That doesn’t look like a link'); return; }
+  if (!/zoho/i.test(u.hostname)) { toast('That isn’t a Zoho form link'); return; }
+  if (/Step3|ConditionReport/i.test(u.pathname)) {
+    const w = $('#wrongNote'); w.hidden = false;
+    w.innerHTML = 'That’s the <b>Step 3 condition report</b> link, not the equipment list. <a class="btn primary" style="margin-top:8px;width:100%" href="../condition-report/?link=' + encodeURIComponent(raw) + '">Open it in the condition report page</a>';
+    return;
+  }
+  state.link = raw; state.vehicle = u.searchParams.get('vehiclename') || state.vehicle; state.loadedAt = new Date().toISOString();
+  persist(); $('#prefill').value = ''; renderLoaded(); renderTick(); toast('Step 2 link loaded');
+}
+function renderLoaded(){
+  const n = $('#loadedNote');
+  if (state.link) { n.hidden = false; n.textContent = 'Step 2 link loaded ' + new Date(state.loadedAt).toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}) + '.'; }
+  else n.hidden = true;
+  $('#noBase').hidden = !!state.link;
+}
+$('#loadBtn').onclick = () => loadLink($('#prefill').value);
+$('#pasteBtn').onclick = async () => { try { const t = await navigator.clipboard.readText(); $('#prefill').value = t; loadLink(t); } catch(e){ toast('Long-press the box and choose Paste instead'); $('#prefill').focus(); } };
+const qp = new URLSearchParams(location.search);
+if (qp.get('link')) { history.replaceState(null, '', location.pathname); setTimeout(() => loadLink(qp.get('link')), 0); }
+
+/* export */
+function rows(){
+  const out = [];
+  GROUPS.forEach(([g, items], gi) => items.forEach(([n, exp], ii) => out.push({g, n, exp, v: state.c[id(gi, ii)]})));
+  return out;
+}
+function renderTick(){
+  let h = '', lastG = '';
+  rows().forEach(r => {
+    if (r.g !== lastG) { h += `<li class="h">${esc(r.g)}</li>`; lastG = r.g; }
+    const st = status(r.v, r.exp);
+    h += `<li class="${st}"><span>${esc(r.n)}</span><b>${r.v === undefined ? '–' : r.v}${st === 'short' ? ' of ' + r.exp : ''}</b></li>`;
+  });
+  $('#tickList').innerHTML = h;
+  const blank = rows().filter(r => r.v === undefined).length;
+  $('#jumpSend').textContent = blank ? `Send to Zoho (${blank} not counted)` : 'Send to Zoho';
+}
+$('#openZoho').onclick = () => {
+  if (!state.link) { $('#noBase').hidden = false; $('#setup').scrollIntoView({behavior:'smooth'}); toast('Load the Step 2 link first'); return; }
+  persist(); window.open(state.link, '_blank', 'noopener');
+};
+const shortText = () => { const s = rows().filter(r => status(r.v, r.exp) === 'short'); return s.length ? s.map(r => `${r.n}: ${r.v} of ${r.exp} (${r.exp - r.v} short)`).join('\n') : 'Nothing short'; };
+$('#copyShort').onclick = () => copy('Short items\n' + shortText() + (state.notes ? '\n\nNotes\n' + state.notes : ''));
+$('#copyAll').onclick = () => { let t = 'Equipment and Consumables List' + (state.vehicle ? ' - ' + state.vehicle : '') + '\n', lg = ''; rows().forEach(r => { if (r.g !== lg) { t += '\n' + r.g + '\n'; lg = r.g; } t += `  ${r.n}: ${r.v === undefined ? 'not counted' : r.v} (expected ${r.exp})\n`; }); if (state.notes) t += '\nNotes\n' + state.notes; copy(t); };
+$('#jumpSend').onclick = () => $('#send').scrollIntoView({behavior:'smooth'});
+$('#clearBtn').onclick = e => {
+  const b = e.currentTarget;
+  if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Tap again to clear'; setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Clear everything'; }, 4000); return; }
+  state = {c:{}, notes:'', link:'', vehicle:'', loadedAt:'', open:{}}; persist(); $('#notes').value = ''; renderGroups(); renderLoaded(); renderTick();
+  b.classList.remove('armed'); b.textContent = 'Clear everything'; toast('Cleared'); window.scrollTo(0, 0);
+};
+async function copy(t){ try { await navigator.clipboard.writeText(t); toast('Copied'); } catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copied'); } catch(_){ toast('Copy failed'); } ta.remove(); } }
+let tt; function toast(m){ const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2600); }
+
+renderGroups(); renderLoaded(); renderTick();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
