@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Design pillars for an original cyberpunk-meets-magic MMO: the pitch, inspirations, five pillars, open questions and possible names.">
+<title>Soulpunk — design pillars</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
+:root{
+  --bg:#f5f4f8;--paper:#fff;--ink:#1d1b24;--muted:#5d5a6b;--faint:#86839a;--line:#e4e2ec;--line-strong:#cfcbdc;
+  --neon:#d1156f;--neon-2:#0c8aa0;--tint:#f2eaf6;--head:#211a33;--head-ink:#fff;
+  --shadow:0 1px 2px #1b142a08,0 12px 32px #1b142a10;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f0d15;--paper:#17141f;--ink:#eeecf4;--muted:#aaa6bb;--faint:#7f7b93;--line:#272333;--line-strong:#3a3549;
+  --neon:#ff4fa3;--neon-2:#3fd6ec;--tint:#221b2e;--head:#241d36;--head-ink:#f3eefc;--shadow:0 1px 2px #0007,0 12px 32px #0006}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:0 28px}
+.topbar{display:flex;align-items:center;justify-content:space-between;height:60px;border-bottom:1px solid var(--line);font:500 11px 'DM Mono',monospace;letter-spacing:1.2px;text-transform:uppercase;color:var(--faint)}
+.topbar a{color:inherit;text-decoration:none}.topbar a:hover{color:var(--ink)}
+header.hero{padding:60px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font:500 11px 'DM Mono',monospace;letter-spacing:1.8px;text-transform:uppercase;color:var(--neon);display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:"";width:24px;height:2px;background:linear-gradient(90deg,var(--neon),var(--neon-2))}
+h1{font:800 clamp(32px,6vw,52px)/1.04 Manrope,sans-serif;letter-spacing:-1.8px;margin:16px 0 14px}
+.meta{font:500 12px 'DM Mono',monospace;color:var(--faint)}
+main{padding:8px 0 40px}
+h2{font:800 clamp(21px,3vw,26px)/1.2 Manrope,sans-serif;letter-spacing:-.6px;margin:52px 0 14px;display:flex;align-items:center;gap:12px}
+h2:before{content:"";flex:0 0 10px;height:10px;border-radius:3px;background:var(--neon);box-shadow:0 0 12px color-mix(in srgb,var(--neon) 55%,transparent)}
+p{margin:0 0 14px;color:var(--ink)}
+em{color:var(--neon-2);font-style:italic}
+strong{font-weight:700}
+.tablewrap{overflow-x:auto;margin:20px 0 18px;border:1px solid var(--line);border-radius:14px;background:var(--paper);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.5}
+th,td{padding:12px 15px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{background:var(--head);color:var(--head-ink);font:600 12.5px 'DM Sans',sans-serif;letter-spacing:.2px}
+tbody tr:last-child td{border-bottom:0}
+tbody td:first-child{font-weight:600;min-width:9rem}
+ol{counter-reset:p;list-style:none;padding:0;margin:20px 0;display:grid;gap:12px}
+ol li{counter-increment:p;position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px 16px 62px;box-shadow:var(--shadow)}
+ol li:before{content:counter(p,decimal-leading-zero);position:absolute;left:18px;top:16px;font:500 14px 'DM Mono',monospace;color:var(--neon)}
+ul{list-style:none;padding:0;margin:18px 0}
+ul li{position:relative;padding:10px 0 10px 32px;border-bottom:1px dashed var(--line-strong)}
+ul li:last-child{border-bottom:0}
+ul li:before{content:"";position:absolute;left:2px;top:15px;width:14px;height:14px;border:1.5px solid var(--neon-2);border-radius:4px}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;font:500 11px 'DM Mono',monospace;color:var(--faint)}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  header.hero{padding:40px 0 22px}
+  h2{margin-top:40px}
+  table{font-size:13.5px}
+  th,td{padding:10px 12px}
+  ol li{padding-left:52px}ol li:before{left:14px}
+}
+@media print{body{background:#fff}.tablewrap,ol li{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><a href="./">projects.jdunne.au</a><span>Design doc</span></div>
+  <header class="hero">
+    <div class="eyebrow">Working title open</div>
+    <h1>Design pillars: cyberpunk-meets-magic MMO</h1>
+    <div class="meta">Julio &middot; 28 Nov 2026</div>
+  </header>
+  <main>
+<h2>The pitch</h2>
+<p>An online world where neon megacities and old magic collide, and you play a hired specialist doing dangerous jobs for whoever pays. You build exactly the character you picture, down to the last chrome plate and glowing tattoo, then tune their powers into a build that's yours alone.</p>
+<p>This page sets out what the game is <em>about</em>, so we can test every later idea against it. The working title is still open.</p>
+<h2>Where the ideas come from</h2>
+<p>We're borrowing <em>genre and mechanics</em> from three games, never their names, worlds, characters or art. Everything you see and read in our game is our own.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Inspiration</th>
+<th>What it is</th>
+<th>What we take from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shadowrun (tabletop and video games, 1989 on)</td>
+<td>A near-future world where magic returned and megacorporations rule. Players are deniable mercenaries ("runners") hired for heists and sabotage.</td>
+<td>The genre blend of cyberpunk and magic, and the fantasy of the hired crew working in the shadows.</td>
+</tr>
+<tr>
+<td>Champions Online (MMO, 2009)</td>
+<td>A superhero MMO famous for its character creator: hundreds of parts, layered pieces, free colour choice.</td>
+<td>A deep costume creator where how you look is a core part of play, not a menu you rush past.</td>
+</tr>
+<tr>
+<td>City of Heroes (MMO, 2004–2012)</td>
+<td>A superhero MMO loved for its builds. You pick two "powersets" (themed bundles of abilities), then slot enhancements into each power to strengthen it. Attacks deal one or more of 8 damage types, and enemies resist some more than others.</td>
+<td>Powersets, slottable enhancements and typed damage, so two characters with the same powers can still play very differently.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>The five pillars</h2>
+<p>Each pillar is a promise to players. If a feature doesn't serve at least one, we cut it.</p>
+<ol>
+<li><strong>Look like your idea.</strong> The costume creator is a game in itself. Chrome limbs, street fashion, spirit tattoos and glowing foci are all visible, layered and recolourable. Upgrades should change how you look, not just your numbers.</li>
+<li><strong>Build, don't pick a class.</strong> You combine powersets and tune them with enhancements, so no two runners are identical. Experimenting with builds is half the fun.</li>
+<li><strong>Chrome and spirit, side by side.</strong> Technology and magic are equal, rival ways to get power. Every choice of cyberware costs something magical, and the reverse, so the two always pull against each other.</li>
+<li><strong>Every job is a run.</strong> Content is built around crews taking contracts: plan, get in, cause trouble, get out. Stealth, talk and tech give real options beside a straight fight.</li>
+<li><strong>The city has teeth.</strong> The world is gritty and grey. Corporations, gangs and spirits have their own agendas, and what you take on shapes who'll hire you next.</li>
+</ol>
+<h2>How the three fit together</h2>
+<p>The big tension: City of Heroes is about being a bright, near-unstoppable hero, while a runner world is about being a small, expendable player in a dirty city. Our answer is to keep the superhero <em>mechanics</em> but dress them in the runner <em>fiction</em>. You feel powerful because of what you've installed, bound or learned, and that power always comes at a cost.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Superhero MMO idea</th>
+<th>Becomes, in our world</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Powersets</td>
+<td>Archetypes and their toolkits: augmented fighter ("street samurai"), hacker, mage, shaman, with room for more</td>
+</tr>
+<tr>
+<td>Enhancements slotted into powers</td>
+<td>Cyberware implants and magical foci (charms, bound spirits, rune-cut gear) fitted to your abilities</td>
+</tr>
+<tr>
+<td>8 damage types</td>
+<td>Physical and elemental types plus tech and magic ones (for example electric, toxic, astral), resisted differently by drones, gangers and spirits</td>
+</tr>
+<tr>
+<td>Costume creator</td>
+<td>Visible chrome, fashion and magical marks; installing an implant shows on your body</td>
+</tr>
+<tr>
+<td>Hero missions</td>
+<td>Contracts from shady clients, run solo or with a crew</td>
+</tr>
+</tbody>
+</table></div>
+<p>All archetype names above are working labels. We'll coin our own before anything goes public.</p>
+<h2>Questions for us to talk through</h2>
+<ul>
+<li>How heroic is too heroic? Are runners near-superhuman, or skilled people who die if careless?</li>
+<li>Can one character mix chrome and magic, or does heavy cyberware lock magic out?</li>
+<li>Is the city one shared persistent world, or small instanced districts to start?</li>
+<li>Do runs lean towards combat, stealth or social play, and how much does a crew need each role?</li>
+<li>Where is the setting? An original Australian megacity could set us apart.</li>
+<li>What's the smallest playable prototype: one district, two archetypes and the costume creator?</li>
+</ul>
+<h2>Possible names</h2>
+<p>A first brainstorm across gritty, mystical and punchy tones. None has been checked against existing games or trademarks yet.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Tone</th>
+<th>The idea behind it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hexcode</td>
+<td>Punchy</td>
+<td>Spells and software are the same thing written in different languages.</td>
+</tr>
+<tr>
+<td>Neon Grimoire</td>
+<td>Mystical</td>
+<td>The city itself is a spellbook, its pages lit in advertising light.</td>
+</tr>
+<tr>
+<td>Chrome &amp; Covenant</td>
+<td>Mystical</td>
+<td>Every runner chooses between the machine in their body and the pact with something older.</td>
+</tr>
+<tr>
+<td>Static Saints</td>
+<td>Gritty</td>
+<td>Runners are the city's unofficial patron saints, worshipped and expendable.</td>
+</tr>
+<tr>
+<td>Sigil City</td>
+<td>Punchy</td>
+<td>A megacity where corporate logos and magical sigils are hard to tell apart.</td>
+</tr>
+<tr>
+<td>Wyrd Signal</td>
+<td>Mystical</td>
+<td>Magic came back as a signal in the noise, and only some people can hear it.</td>
+</tr>
+<tr>
+<td>Ashgrid</td>
+<td>Gritty</td>
+<td>A burnt-out power grid that spirits now haunt and corporations still bill for.</td>
+</tr>
+<tr>
+<td>Runeline</td>
+<td>Punchy</td>
+<td>The hidden network of ley lines and fibre cables that runners use to move unseen.</td>
+</tr>
+<tr>
+<td>Hollow Grid</td>
+<td>Gritty</td>
+<td>The empty spaces between corporate zones where runners live and work.</td>
+</tr>
+<tr>
+<td>Afterglow</td>
+<td>Mystical</td>
+<td>The world after magic's return, still bright from the blast and not yet settled.</td>
+</tr>
+<tr>
+<td>Ironveil</td>
+<td>Gritty</td>
+<td>The thin layer of chrome and lies that hides what the city really is.</td>
+</tr>
+<tr>
+<td>Spellwire</td>
+<td>Punchy</td>
+<td>A slang word for anyone who mixes implants and magic, and the danger that brings.</td>
+</tr>
+<tr>
+<td>Southern Static</td>
+<td>Gritty</td>
+<td>An original Australian megacity where the outback's spirits reach into the sprawl.</td>
+</tr>
+<tr>
+<td>Deadline District</td>
+<td>Gritty</td>
+<td>Every job has a deadline, and missing one is fatal.</td>
+</tr>
+</tbody>
+</table></div>  </main>
+  <footer>Exported from the design pillars doc, 28 Nov 2026.</footer>
+</div>
+</body>
+</html>
