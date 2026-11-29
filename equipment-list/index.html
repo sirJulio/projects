@@ -125,7 +125,7 @@ nav.bar .wrap>*{flex:1}
     <h2>Notes</h2>
     <p class="sub">Anything to replace or follow up, such as broken or missing items.</p>
     <textarea id="notes" rows="3"></textarea>
-    <div class="grp-actions" style="padding:8px 0 0;justify-content:flex-start"><span class="btn photobtn"><span class="lbl">Add photo</span><input type="file" accept="image/*" capture="environment" data-pf="notes" aria-label="Add photo for notes"></span></div>
+    <div class="grp-actions" style="padding:8px 0 0;justify-content:flex-start"><span class="btn photobtn"><span class="lbl">Add photo</span><input type="file" accept="image/*" multiple data-pf="notes" aria-label="Add photo for notes"></span></div>
     <div class="fph" data-pf="notes" style="padding:8px 0 0"><div class="photos"></div></div>
   </section>
 
@@ -185,7 +185,7 @@ function renderGroups(){
   let h = '';
   GROUPS.forEach(([g, items], gi) => {
     h += `<details class="grp" data-g="${gi}" ${state.open[gi] ? 'open' : ''}><summary><span>${esc(g)}</span><span class="prog"></span></summary>
-      <div class="grp-actions"><span class="btn photobtn"><span class="lbl">Add photo</span><input type="file" accept="image/*" capture="environment" data-pf="g${gi}" aria-label="Add photo of ${esc(g)}"></span><button type="button" data-all="${gi}">All here: fill expected counts</button></div>
+      <div class="grp-actions"><span class="btn photobtn"><span class="lbl">Add photo</span><input type="file" accept="image/*" multiple data-pf="g${gi}" aria-label="Add photo of ${esc(g)}"></span><button type="button" data-all="${gi}">All here: fill expected counts</button></div>
       <div class="fph" data-pf="g${gi}"><div class="photos"></div></div>`;
     items.forEach(([name, exp], ii) => {
       const k = id(gi, ii), v = state.c[k];

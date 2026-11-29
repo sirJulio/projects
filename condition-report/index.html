@@ -255,7 +255,7 @@ function renderForm(){
           `<label><input type="checkbox" data-k="${f.id}" value="${esc(o)}" ${arr.includes(o)?'checked':''}>${esc(o)}</label>`).join('') + `</div>`;
       }
       if (f.help) html += `<p class="help">${esc(f.help)}</p>`;
-      if (!NO_PHOTO.includes(f.id)) html += `<div class="fph" data-pf="${f.id}"><span class="btn photobtn"><span class="lbl">Add photo</span><input type="file" accept="image/*" capture="environment" data-pf="${f.id}" aria-label="Add photo"></span><div class="photos"></div></div>`;
+      if (!NO_PHOTO.includes(f.id)) html += `<div class="fph" data-pf="${f.id}"><span class="btn photobtn"><span class="lbl">Add photo</span><input type="file" accept="image/*" multiple data-pf="${f.id}" aria-label="Add photo"></span><div class="photos"></div></div>`;
       html += `</div>`;
     });
     html += `</section>`;
