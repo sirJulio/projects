@@ -223,7 +223,7 @@ $('#groups').addEventListener('click', e => {
   if (b.dataset.all !== undefined) {
     const gi = Number(b.dataset.all);
     GROUPS[gi][1].forEach(([n, exp], ii) => { const k = id(gi, ii); if (state.c[k] === undefined) state.c[k] = exp; });
-    persist(); document.querySelectorAll(`details[data-g="${gi}"] input`).forEach(i => { i.value = state.c[i.dataset.k]; });
+    persist(); document.querySelectorAll(`details[data-g="${gi}"] input[data-k]`).forEach(i => { i.value = state.c[i.dataset.k]; });
     paintGroup(gi); renderTick(); toast('Filled the blank ones with expected counts'); return;
   }
   if (b.dataset.d) {
