@@ -1,8 +1,19 @@
 {
   "name": "projects",
   "compatibility_date": "2026-11-13",
+  // worker.js only handles /api/* and /evidence/* (Share Bus photo evidence pages in R2).
+  // Every other path is served straight from the static files.
+  "main": "worker.js",
   "assets": {
-    "directory": "./"
+    "directory": "./",
+    "binding": "ASSETS"
+  },
+  "r2_buckets": [
+    { "binding": "EVIDENCE", "bucket_name": "sharebus-evidence" }
+  ],
+  "vars": {
+    // SHA-256 of the upload key the Share Bus pages send. The key itself is not in this repo.
+    "UPLOAD_KEY_SHA256": "c364382856b8bee368854447a5755fc8881e9bd8289689891717def01ba0605c"
   },
   "routes": [
     { "pattern": "projects.jdunne.au", "custom_domain": true }

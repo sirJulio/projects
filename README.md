@@ -26,6 +26,10 @@ Each app lives in its own folder and is served at `projects.jdunne.au/<folder>/`
 
 A Cloudflare Workers project (static assets) named `projects`, connected to this repo's `main` branch. Every push to `main` redeploys. There is no build step. The preview address is `projects.sirjulio.workers.dev`, and the production address is `projects.jdunne.au`, declared in `wrangler.jsonc` (`routes` with `custom_domain`), so each deploy keeps it attached. `.assetsignore` keeps this README and the config files off the public site.
 
+## Share Bus photo evidence
+
+`worker.js` serves everything from the static files except two paths. `PUT /api/evidence/...` takes photo uploads from the condition report and equipment list pages; it checks an upload key against `UPLOAD_KEY_SHA256` in `wrangler.jsonc`, and the key itself is not in this repo. `GET /evidence/<yyyymmdd>conditionevidence.html` (or `equipmentevidence`) serves the generated evidence pages and photos from the R2 bucket `sharebus-evidence`. Shared page code is in `shared/sharebus-evidence.js`.
+
 ## Notes
 
 - `planit/buildexamples.html` is a deliberately reduced page. It shows only the estimated total cash cost for each example and column. Do not add line items, assumptions or planit prices to this public repo.

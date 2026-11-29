@@ -57,8 +57,17 @@ details.grp>summary::-webkit-details-marker{display:none}
 details.grp>summary .prog{font:500 12px ui-monospace,Menlo,monospace;color:var(--muted);white-space:nowrap}
 details.grp.done>summary .prog{color:var(--ok)}
 details.grp.short>summary .prog{color:var(--warn)}
-.grp-actions{display:flex;justify-content:flex-end;padding:0 16px 6px}
-.grp-actions button{min-height:36px;padding:6px 12px;font-size:13px}
+.grp-actions{display:flex;justify-content:space-between;gap:8px;padding:0 16px 6px}
+.photobtn{position:relative;overflow:hidden}
+.photobtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.fph{padding:0 16px 10px}
+.fph .photos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fph .photos:empty{display:none}
+.photos figure{margin:0;position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--bg)}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.photos button{position:absolute;top:4px;right:4px;min-height:0;width:26px;height:26px;padding:0;border-radius:50%;background:#000a;color:#fff;border:0;font-size:14px}
+.evlink{display:block;word-break:break-all;font-weight:600;color:var(--ink);margin:6px 0}
+.grp-actions button,.grp-actions .btn{min-height:36px;padding:6px 12px;font-size:13px}
 .item{display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid var(--line)}
 .item .nm{flex:1;min-width:0;font-size:15px}
 .item .nm small{display:block;color:var(--faint);font-size:12px}
@@ -116,12 +125,22 @@ nav.bar .wrap>*{flex:1}
     <h2>Notes</h2>
     <p class="sub">Anything to replace or follow up, such as broken or missing items.</p>
     <textarea id="notes" rows="3"></textarea>
+    <div class="grp-actions" style="padding:8px 0 0;justify-content:flex-start"><span class="btn photobtn"><span class="lbl">Add photo</span><input type="file" accept="image/*" capture="environment" data-pf="notes" aria-label="Add photo for notes"></span></div>
+    <div class="fph" data-pf="notes" style="padding:8px 0 0"><div class="photos"></div></div>
   </section>
 
   <section class="card" id="send">
     <h2>2. Send it to Share Bus</h2>
-    <p class="sub">Opens the real Zoho form in a new tab. Read your counts off the list below as you fill it in. This page stays as it is, so nothing is lost if Zoho reloads. Press Submit in Zoho when done.</p>
-    <button type="button" class="primary" id="openZoho" style="width:100%">Open Zoho equipment form</button>
+    <p class="sub">Send puts your photos on a photo evidence page for Jade, then opens the real Zoho form in a new tab. Read your counts off the list below as you fill it in. This page stays as it is, so nothing is lost if Zoho reloads. Press Submit in Zoho when done.</p>
+    <div id="keyBox" hidden>
+      <label class="q" for="upKey" style="display:block;font-weight:600;margin-bottom:6px">Upload key (only needed once)</label>
+      <input type="text" id="upKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxxx-xxxxx-xxxxx-xxxxx" style="margin-bottom:8px">
+    </div>
+    <button type="button" class="primary" id="sendBtn" style="width:100%">Send to Zoho</button>
+    <p class="note" id="evStatus" hidden></p>
+    <div class="note" id="evResult" hidden>Photo evidence page for Jade:<a class="evlink" id="evLink" target="_blank" rel="noopener"></a>
+      <div class="row"><button type="button" id="evCopy">Copy link</button><button type="button" id="evShare">Share link</button></div></div>
+    <button type="button" id="openZoho" style="width:100%;margin-top:8px">Open Zoho equipment form</button>
     <p class="note warn" id="noBase" hidden>Load the Step 2 link from the email first (step 1), so this opens the form for this bus.</p>
     <div class="row" style="margin-top:8px">
       <button type="button" id="copyShort">Copy short items list</button>
@@ -141,6 +160,7 @@ nav.bar .wrap>*{flex:1}
 </div></nav>
 <div class="toast" id="toast"></div>
 
+<script src="../shared/sharebus-evidence.js"></script>
 <script>
 'use strict';
 /* Items and expected quantities from the Susie Equipment and Consumables List, 6 Nov 2026. */
@@ -165,7 +185,8 @@ function renderGroups(){
   let h = '';
   GROUPS.forEach(([g, items], gi) => {
     h += `<details class="grp" data-g="${gi}" ${state.open[gi] ? 'open' : ''}><summary><span>${esc(g)}</span><span class="prog"></span></summary>
-      <div class="grp-actions"><button type="button" data-all="${gi}">All here: fill expected counts</button></div>`;
+      <div class="grp-actions"><span class="btn photobtn"><span class="lbl">Add photo</span><input type="file" accept="image/*" capture="environment" data-pf="g${gi}" aria-label="Add photo of ${esc(g)}"></span><button type="button" data-all="${gi}">All here: fill expected counts</button></div>
+      <div class="fph" data-pf="g${gi}"><div class="photos"></div></div>`;
     items.forEach(([name, exp], ii) => {
       const k = id(gi, ii), v = state.c[k];
       h += `<div class="item" data-k="${k}"><div class="nm">${esc(name)}<small>expected ${exp}</small></div>
@@ -175,7 +196,7 @@ function renderGroups(){
     });
     h += '</details>';
   });
-  $('#groups').innerHTML = h;
+  $('#groups').innerHTML = h; setTimeout(renderPhotos, 0);
   GROUPS.forEach((_, gi) => paintGroup(gi));
 }
 function paintItem(row){
@@ -274,6 +295,74 @@ $('#clearBtn').onclick = e => {
 };
 async function copy(t){ try { await navigator.clipboard.writeText(t); toast('Copied'); } catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copied'); } catch(_){ toast('Copy failed'); } ta.remove(); } }
 let tt; function toast(m){ const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2600); }
+
+/* ---------- photos + evidence page ---------- */
+const photos = SBEvidence.store('sharebus-eq-photos');
+const areaName = pf => pf === 'notes' ? 'Notes' : GROUPS[Number(pf.slice(1))][0];
+let urls = [];
+async function renderPhotos(){
+  urls.forEach(URL.revokeObjectURL); urls = [];
+  let list = []; try { list = await photos.all(); } catch(e){}
+  document.querySelectorAll('.fph').forEach(el => {
+    const ps = list.filter(p => p.f === el.dataset.pf);
+    el.querySelector('.photos').innerHTML = ps.map(p => { const u = URL.createObjectURL(p.blob); urls.push(u);
+      return `<figure><img src="${u}" alt="${esc(p.area)}" loading="lazy"><button type="button" data-del="${p.id}" aria-label="Delete photo">×</button></figure>`; }).join('');
+    const btn = document.querySelector(`input[data-pf="${el.dataset.pf}"]`);
+    if (btn) btn.parentElement.querySelector('.lbl').textContent = ps.length ? `Add photo (${ps.length})` : 'Add photo';
+  });
+}
+document.addEventListener('change', async e => {
+  const f = e.target.dataset && e.target.dataset.pf; if (!f || !e.target.files || !e.target.files.length) return;
+  const files = [...e.target.files]; e.target.value = '';
+  for (const file of files) { const blob = await SBEvidence.shrink(file); await photos.put({id: SBEvidence.newId(), area: areaName(f), f, ts: Date.now(), blob}); }
+  renderPhotos(); toast('Photo saved');
+});
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-del]'); if (!t) return;
+  e.preventDefault();
+  if (t.dataset.armed !== '1') { t.dataset.armed = '1'; t.textContent = '?'; t.style.background = 'var(--warn)'; setTimeout(() => { t.dataset.armed=''; t.textContent='×'; t.style.background=''; }, 3000); return; }
+  await photos.del(t.dataset.del); renderPhotos();
+});
+function groupDetail(gi){
+  const items = GROUPS[gi][1]; let counted = 0; const short = [];
+  items.forEach(([n, exp], ii) => { const v = state.c[id(gi, ii)]; if (v !== undefined) { counted++; if (v < exp) short.push(`${n} ${v} of ${exp}`); } });
+  return `${counted} of ${items.length} items counted.` + (short.length ? ` Short: ${short.join('; ')}.` : counted ? ' Nothing short.' : '');
+}
+function showKeyBox(){ $('#keyBox').hidden = !!SBEvidence.getKey(); }
+$('#upKey').addEventListener('change', e => SBEvidence.setKey(e.target.value));
+function showEvidence(){
+  if (!state.evidenceUrl) { $('#evResult').hidden = true; return; }
+  $('#evResult').hidden = false; $('#evLink').href = state.evidenceUrl; $('#evLink').textContent = state.evidenceUrl;
+}
+$('#evCopy').onclick = () => copy(state.evidenceUrl || '');
+$('#evShare').onclick = async () => { const u = state.evidenceUrl; if (!u) return; if (navigator.share) { try { await navigator.share({title:'Equipment photos', url:u}); return; } catch(e){ if (e.name === 'AbortError') return; } } copy(u); };
+async function buildEvidence(list){
+  const rows = [];
+  GROUPS.forEach(([g], gi) => { const ps = list.filter(p => p.f === 'g' + gi); if (ps.length) rows.push({desc: g, detail: groupDetail(gi), photos: ps}); });
+  const np = list.filter(p => p.f === 'notes'); if (np.length) rows.push({desc: 'Notes', detail: state.notes || '', photos: np});
+  const st = $('#evStatus'); st.hidden = false;
+  const url = await SBEvidence.publish({kind:'equipment', title:`${state.vehicle || 'Bus'}: equipment photos`,
+    subtitle:`Equipment and Consumables List, ${new Date().toLocaleDateString('en-AU',{timeZone:'Australia/Melbourne',weekday:'long',day:'numeric',month:'long',year:'numeric'})}. ${list.length} photo${list.length === 1 ? '' : 's'}.`,
+    rows, onProgress: m => st.textContent = m});
+  st.hidden = true; state.evidenceUrl = url; persist(); showEvidence();
+}
+$('#sendBtn').onclick = async e => {
+  const b = e.currentTarget;
+  if (!state.link) { $('#noBase').hidden = false; $('#setup').scrollIntoView({behavior:'smooth'}); toast('Load the Step 2 link first'); return; }
+  const list = await photos.all();
+  if (list.length) {
+    if (!SBEvidence.getKey()) { const k = $('#upKey').value.trim(); if (!k) { $('#keyBox').hidden = false; $('#upKey').focus(); toast('Enter the upload key first'); return; } SBEvidence.setKey(k); }
+    b.disabled = true;
+    try { await buildEvidence(list); toast('Photo page ready'); }
+    catch(err){ $('#evStatus').hidden = false; $('#evStatus').textContent = err.message + (/key/i.test(err.message) ? '' : ' You can still open Zoho below.');
+      if (/key/i.test(err.message)) { SBEvidence.setKey(''); showKeyBox(); } b.disabled = false; return; }
+    b.disabled = false;
+  }
+  persist();
+  const w = window.open(state.link, '_blank');
+  if (!w) toast('Tap "Open Zoho equipment form" below');
+};
+showKeyBox(); showEvidence();
 
 renderGroups(); renderLoaded(); renderTick();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});

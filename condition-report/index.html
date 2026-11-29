@@ -62,6 +62,11 @@ button.danger.armed{background:var(--warn);color:#fff}
 .photos figcaption{position:absolute;left:0;right:0;bottom:0;font-size:10px;padding:2px 5px;background:#000a;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .photos button{position:absolute;top:4px;right:4px;min-height:0;width:26px;height:26px;padding:0;border-radius:50%;background:#000a;color:#fff;border:0;font-size:14px}
 .photobtn{position:relative;overflow:hidden}
+.fph{margin-top:8px}
+.fph .photobtn{min-height:38px;padding:6px 12px;font-size:14px;font-weight:600}
+.fph .photos{grid-template-columns:repeat(4,1fr);margin-top:6px}
+.fph .photos:empty{display:none}
+.evlink{display:block;word-break:break-all;font-weight:600;color:var(--ink);margin:6px 0}
 .photobtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
 select{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);width:100%}
 .tick{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
@@ -114,8 +119,8 @@ details summary{cursor:pointer;font-weight:600}
   <form id="form" autocomplete="off" onsubmit="return false"></form>
 
   <section class="card" id="photoCard">
-    <h2>Photos (kept on this phone)</h2>
-    <p class="sub">Jade asked for photos to stay out of the form because uploads crash it. Take them here for your own record of the bus's condition, then share or save them all at the end.</p>
+    <h2>Other photos</h2>
+    <p class="sub">Photos for a particular question go with that question (use its Add photo button). Use this for anything else. All photos go on the evidence page for Jade, never into Zoho.</p>
     <label class="q" for="photoArea">Photo of</label>
     <select id="photoArea">
       <option>Bus front</option><option>Bus back</option><option>Bus driver side</option><option>Bus passenger side</option>
@@ -134,8 +139,16 @@ details summary{cursor:pointer;font-weight:600}
 
   <section class="card" id="send">
     <h2>2. Send it to Share Bus</h2>
-    <p class="sub">This opens the real Zoho form in a new tab with what it can take from a link already filled in. This page stays as it is, so nothing is lost if Zoho reloads. Check it over and press Submit in Zoho.</p>
-    <button type="button" class="primary" id="openZoho" style="width:100%">Open Zoho form with my answers</button>
+    <p class="sub">Send puts your photos on a photo evidence page for Jade, then opens the real Zoho form in a new tab with your text filled in. This page stays as it is, so nothing is lost if Zoho reloads. Check it over and press Submit in Zoho.</p>
+    <div id="keyBox" hidden>
+      <label class="q" for="upKey">Upload key (only needed once)</label>
+      <input type="text" id="upKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxxx-xxxxx-xxxxx-xxxxx">
+    </div>
+    <button type="button" class="primary" id="sendBtn" style="width:100%">Send to Zoho</button>
+    <p class="note" id="evStatus" hidden></p>
+    <div class="note" id="evResult" hidden>Photo evidence page for Jade:<a class="evlink" id="evLink" target="_blank" rel="noopener"></a>
+      <div class="row"><button type="button" id="evCopy">Copy link</button><button type="button" id="evShare">Share link</button></div></div>
+    <button type="button" id="openZoho" style="width:100%;margin-top:8px">Open Zoho form with my answers</button>
     <p class="note warn" id="noBase" hidden>Load the prefilled link from the email first (step 1), so this knows which form to open.</p>
     <p class="note">Filled in by the link: <span id="viaLink">vehicle, email and the eight damage boxes</span>. Tick the rest in Zoho using this list. Long text has a copy button.</p>
     <ul class="tick" id="tickList"></ul>
@@ -156,6 +169,7 @@ details summary{cursor:pointer;font-weight:600}
 </div></nav>
 <div class="toast" id="toast"></div>
 
+<script src="../shared/sharebus-evidence.js"></script>
 <script>
 'use strict';
 /* ---------- The form, mirroring Zoho "Step 3: Vehicle Condition Report Before Trip" ----------
@@ -204,6 +218,7 @@ const SECTIONS = [
   ]},
 ];
 const FIELDS = SECTIONS.flatMap(s => s.fields);
+const NO_PHOTO = ['vehiclename', 'email'];
 const KEY = 'sharebus-step3-v1';
 
 /* ---------- storage ---------- */
@@ -240,6 +255,7 @@ function renderForm(){
           `<label><input type="checkbox" data-k="${f.id}" value="${esc(o)}" ${arr.includes(o)?'checked':''}>${esc(o)}</label>`).join('') + `</div>`;
       }
       if (f.help) html += `<p class="help">${esc(f.help)}</p>`;
+      if (!NO_PHOTO.includes(f.id)) html += `<div class="fph" data-pf="${f.id}"><span class="btn photobtn"><span class="lbl">Add photo</span><input type="file" accept="image/*" capture="environment" data-pf="${f.id}" aria-label="Add photo"></span><div class="photos"></div></div>`;
       html += `</div>`;
     });
     html += `</section>`;
@@ -247,7 +263,7 @@ function renderForm(){
   form.innerHTML = html;
   const vn = state.v.vehiclename;
   $('#title').textContent = vn ? vn : 'Vehicle Condition Report Before Trip';
-  renderLoaded(); renderTick();
+  renderLoaded(); renderTick(); setTimeout(renderPhotos, 0);
 }
 function readField(id){
   const f = FIELDS.find(x => x.id === id);
@@ -373,59 +389,49 @@ async function copy(t){
 }
 let tt; function toast(m){ const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2600); }
 
-/* ---------- photos (IndexedDB) ---------- */
-let dbp;
-function db(){
-  if (!dbp) dbp = new Promise((res, rej) => {
-    const r = indexedDB.open('sharebus-photos', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('photos', {keyPath:'id'});
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
-  });
-  return dbp;
-}
-async function tx(mode, fn){ const d = await db(); return new Promise((res, rej) => { const t = d.transaction('photos', mode); const s = t.objectStore('photos'); const out = fn(s); t.oncomplete = () => res(out && out.result !== undefined ? out.result : out); t.onerror = () => rej(t.error); }); }
-const allPhotos = () => tx('readonly', s => s.getAll());
-async function shrink(file){
-  try {
-    const bmp = await createImageBitmap(file, {imageOrientation:'from-image'});
-    const max = 2000, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
-    const c = document.createElement('canvas'); c.width = Math.round(bmp.width*k); c.height = Math.round(bmp.height*k);
-    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-    return await new Promise(r => c.toBlob(b => r(b || file), 'image/jpeg', 0.82));
-  } catch(e){ return file; }
-}
-async function addPhotos(files){
-  const area = $('#photoArea').value;
-  for (const f of files) {
-    const blob = await shrink(f);
-    const ts = Date.now();
-    await tx('readwrite', s => s.put({id: ts + '-' + Math.random().toString(36).slice(2,7), area, ts, blob}));
+/* ---------- photos (IndexedDB, via ../shared/sharebus-evidence.js) ---------- */
+const photos = SBEvidence.store('sharebus-photos');
+async function addPhotos(files, area, f){
+  for (const file of files) {
+    const blob = await SBEvidence.shrink(file);
+    await photos.put({id: SBEvidence.newId(), area, f: f || '', ts: Date.now(), blob});
   }
   renderPhotos(); toast(files.length > 1 ? `${files.length} photos saved` : 'Photo saved');
 }
 let urls = [];
+const fig = (p, u) => `<figure><img src="${u}" alt="${esc(p.area)}" loading="lazy"><figcaption>${esc(p.area)}</figcaption><button type="button" data-del="${p.id}" aria-label="Delete photo">×</button></figure>`;
 async function renderPhotos(){
   urls.forEach(URL.revokeObjectURL); urls = [];
-  let list = []; try { list = await allPhotos(); } catch(e){}
-  list.sort((a,b) => a.ts - b.ts);
-  $('#photos').innerHTML = list.map(p => { const u = URL.createObjectURL(p.blob); urls.push(u);
-    return `<figure><img src="${u}" alt="${esc(p.area)}" loading="lazy"><figcaption>${esc(p.area)}</figcaption><button type="button" data-del="${p.id}" aria-label="Delete photo">×</button></figure>`; }).join('');
+  let list = []; try { list = await photos.all(); } catch(e){}
+  const by = {}; let general = '';
+  list.forEach(p => { const u = URL.createObjectURL(p.blob); urls.push(u);
+    if (p.f && document.querySelector(`.fph[data-pf="${p.f}"]`)) (by[p.f] = by[p.f] || []).push(fig(p, u)); else general += fig(p, u); });
+  document.querySelectorAll('.fph').forEach(el => {
+    const n = (by[el.dataset.pf] || []).length;
+    el.querySelector('.photos').innerHTML = (by[el.dataset.pf] || []).join('');
+    el.querySelector('.lbl').textContent = n ? `Add photo (${n})` : 'Add photo';
+  });
+  $('#photos').innerHTML = general;
   $('#sharePhotos').textContent = list.length ? `Share / save all ${list.length} photos` : 'Share / save all photos';
 }
-$('#photos').addEventListener('click', async e => {
-  const id = e.target.dataset.del; if (!id) return;
-  if (e.target.dataset.armed !== '1') { e.target.dataset.armed = '1'; e.target.textContent = '?'; e.target.style.background = 'var(--warn)'; setTimeout(() => { e.target.dataset.armed=''; e.target.textContent='×'; e.target.style.background=''; }, 3000); return; }
-  await tx('readwrite', s => s.delete(id)); renderPhotos();
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-del]'); if (!t) return;
+  if (t.dataset.armed !== '1') { t.dataset.armed = '1'; t.textContent = '?'; t.style.background = 'var(--warn)'; setTimeout(() => { t.dataset.armed=''; t.textContent='×'; t.style.background=''; }, 3000); return; }
+  await photos.del(t.dataset.del); renderPhotos();
 });
-$('#camIn').onchange = e => { if (e.target.files.length) addPhotos([...e.target.files]); e.target.value = ''; };
-$('#pickIn').onchange = e => { if (e.target.files.length) addPhotos([...e.target.files]); e.target.value = ''; };
+$('#form').addEventListener('change', e => {
+  const f = e.target.dataset.pf; if (!f || !e.target.files || !e.target.files.length) return;
+  const fd = FIELDS.find(x => x.id === f);
+  addPhotos([...e.target.files], fd.short || fd.label, f); e.target.value = '';
+});
+$('#camIn').onchange = e => { if (e.target.files.length) addPhotos([...e.target.files], $('#photoArea').value); e.target.value = ''; };
+$('#pickIn').onchange = e => { if (e.target.files.length) addPhotos([...e.target.files], $('#photoArea').value); e.target.value = ''; };
 function fname(p, i){
   const v = (state.v.vehiclename || 'bus').split('(')[0].trim().replace(/\W+/g,'-');
-  const d = new Date(p.ts); const pad = n => String(n).padStart(2,'0');
-  return `${v}-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${String(i+1).padStart(2,'0')}-${p.area.replace(/\W+/g,'-')}.jpg`;
+  return `${v}-${SBEvidence.ymd(new Date(p.ts))}-${String(i+1).padStart(2,'0')}-${p.area.replace(/\W+/g,'-')}.jpg`;
 }
 $('#sharePhotos').onclick = async () => {
-  const list = (await allPhotos()).sort((a,b) => a.ts - b.ts);
+  const list = await photos.all();
   if (!list.length) { toast('No photos yet'); return; }
   const files = list.map((p,i) => new File([p.blob], fname(p,i), {type:'image/jpeg'}));
   if (navigator.canShare && navigator.canShare({files})) {
@@ -437,11 +443,56 @@ $('#sharePhotos').onclick = async () => {
 $('#clearPhotos').onclick = async e => {
   const b = e.currentTarget;
   if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Tap again to delete all'; setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Delete all photos'; }, 4000); return; }
-  await tx('readwrite', s => s.clear()); b.classList.remove('armed'); b.textContent = 'Delete all photos'; renderPhotos(); toast('Photos deleted');
+  await photos.clear(); b.classList.remove('armed'); b.textContent = 'Delete all photos'; renderPhotos(); toast('Photos deleted');
 };
 
+/* ---------- evidence page + send ---------- */
+function showKeyBox(){ $('#keyBox').hidden = !!SBEvidence.getKey(); }
+$('#upKey').addEventListener('change', e => { SBEvidence.setKey(e.target.value); });
+function fieldAnswer(f){
+  const v = state.v[f.id];
+  if (Array.isArray(v)) return v.length ? 'Ticked: ' + v.join('; ') : 'Nothing ticked';
+  return v || '';
+}
+async function buildEvidence(){
+  const list = await photos.all(); if (!list.length) return null;
+  const rows = [];
+  FIELDS.forEach(f => { const ps = list.filter(p => p.f === f.id); if (ps.length) rows.push({desc: f.label, detail: fieldAnswer(f), photos: ps}); });
+  const areas = [...new Set(list.filter(p => !p.f || !FIELDS.some(f => f.id === p.f)).map(p => p.area))];
+  areas.forEach(a => rows.push({desc: a, photos: list.filter(p => (!p.f || !FIELDS.some(f => f.id === p.f)) && p.area === a)}));
+  const st = $('#evStatus'); st.hidden = false;
+  const url = await SBEvidence.publish({kind:'condition', title:`${state.v.vehiclename || 'Bus'}: condition photos`,
+    subtitle:`Vehicle Condition Report Before Trip, ${new Date().toLocaleDateString('en-AU',{timeZone:'Australia/Melbourne',weekday:'long',day:'numeric',month:'long',year:'numeric'})}. ${list.length} photo${list.length === 1 ? '' : 's'}.`,
+    rows, onProgress: m => st.textContent = m});
+  st.hidden = true;
+  state.evidenceUrl = url; persist(); showEvidence(); return url;
+}
+function showEvidence(){
+  if (!state.evidenceUrl) { $('#evResult').hidden = true; return; }
+  $('#evResult').hidden = false; $('#evLink').href = state.evidenceUrl; $('#evLink').textContent = state.evidenceUrl;
+}
+$('#evCopy').onclick = () => copy(state.evidenceUrl || '');
+$('#evShare').onclick = async () => { const u = state.evidenceUrl; if (!u) return; if (navigator.share) { try { await navigator.share({title:'Condition photos', url:u}); return; } catch(e){ if (e.name === 'AbortError') return; } } copy(u); };
+$('#sendBtn').onclick = async e => {
+  const b = e.currentTarget;
+  if (!state.base) { $('#noBase').hidden = false; $('#setup').scrollIntoView({behavior:'smooth'}); toast('Load the link from the email first'); return; }
+  const n = (await photos.all()).length;
+  if (n) {
+    if (!SBEvidence.getKey()) { const k = $('#upKey').value.trim(); if (!k) { $('#keyBox').hidden = false; $('#upKey').focus(); toast('Enter the upload key first'); return; } SBEvidence.setKey(k); }
+    b.disabled = true;
+    try { await buildEvidence(); toast('Photo page ready'); }
+    catch(err){ $('#evStatus').hidden = false; $('#evStatus').textContent = err.message + (/key/i.test(err.message) ? '' : ' You can still open Zoho below.');
+      if (/key/i.test(err.message)) { SBEvidence.setKey(''); showKeyBox(); } b.disabled = false; return; }
+    b.disabled = false;
+  }
+  persist();
+  const w = window.open(zohoUrl(), '_blank');
+  if (!w) toast('Tap "Open Zoho form" below');
+};
+showKeyBox(); showEvidence();
+
 /* ---------- go ---------- */
-renderForm(); renderPhotos();
+renderForm();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

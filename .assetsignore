@@ -2,3 +2,8 @@ README.md
 wrangler.jsonc
 .assetsignore
 .git
+worker.js
+node_modules
+.wrangler
+package*.json
+.gitignore
