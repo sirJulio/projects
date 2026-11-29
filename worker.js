@@ -23,12 +23,14 @@ async function authorised(req, env) {
 
 function page(name, data) {
   const title = esc(data.title || 'Photo evidence');
+  const hasNotes = (data.rows || []).some(r => r.note);
   const rows = (data.rows || []).map(r => {
     const pics = (r.photos || []).filter(f => FILE.test(f)).map(f =>
       `<a href="${esc(name)}/${esc(f)}"><img src="${esc(name)}/${esc(f)}" alt="${esc(r.desc)}" loading="lazy"></a>`).join('');
     const extra = r.detail ? `<div class="d">${esc(r.detail).replace(/\n/g, '<br>')}</div>` : '';
     const when = r.when ? `<div class="w">${esc(r.when)}</div>` : '';
-    return `<tr><td><b>${esc(r.desc)}</b>${extra}${when}</td><td>${pics}</td></tr>`;
+    const note = hasNotes ? `<td>${r.note ? esc(r.note).replace(/\n/g, '<br>') : ''}</td>` : '';
+    return `<tr><td><b>${esc(r.desc)}</b>${extra}${when}</td><td>${pics}</td>${note}</tr>`;
   }).join('');
   return `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>${title}</title>
@@ -38,11 +40,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-ap
 .wrap{max-width:900px;margin:0 auto;padding:20px 16px 40px}h1{font-size:22px;margin:0 0 4px}p{color:var(--muted);margin:0 0 16px}
 table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
-td:first-child{width:38%}.d{color:var(--muted);font-size:14px;margin-top:4px}.w{color:var(--muted);font-size:12px;margin-top:4px}
+td:first-child{width:34%}.d{color:var(--muted);font-size:14px;margin-top:4px}.w{color:var(--muted);font-size:12px;margin-top:4px}
 img{display:block;width:100%;max-width:420px;border-radius:8px;margin:0 0 8px}
 @media (max-width:560px){tr{display:block;border-bottom:1px solid var(--line)}td{display:block;width:auto!important;border:0}thead{display:none}}</style></head>
 <body><div class="wrap"><h1>${title}</h1><p>${esc(data.subtitle || '')}</p>
-<table><thead><tr><th>Description</th><th>Photo</th></tr></thead><tbody>${rows}</tbody></table></div></body></html>`;
+<table><thead><tr><th>Description</th><th>Photo</th>${hasNotes ? '<th>Notes</th>' : ''}</tr></thead><tbody>${rows}</tbody></table></div></body></html>`;
 }
 
 export default {

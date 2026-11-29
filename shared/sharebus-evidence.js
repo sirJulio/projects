@@ -68,7 +68,7 @@ window.SBEvidence = (() => {
       done++;
     }
     onProgress && onProgress('Building the page');
-    const data = {title, subtitle, rows: rows.map(r => ({desc:r.desc, detail:r.detail || '', when: r.photos.length ? when(r.photos[0].ts) : '', photos:r.photos.map(p => p.id + '.jpg')}))};
+    const data = {title, subtitle, rows: rows.map(r => ({desc:r.desc, detail:r.detail || '', note:r.note || '', when: r.photos.length ? when(r.photos[0].ts) : '', photos:r.photos.map(p => p.id + '.jpg')}))};
     const res = await put(`/api/evidence/${name}.html`, JSON.stringify(data), 'application/json', key);
     return res.url;
   }

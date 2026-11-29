@@ -66,6 +66,10 @@ details.grp.short>summary .prog{color:var(--warn)}
 .photos figure{margin:0;position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--bg)}
 .photos img{width:100%;height:100%;object-fit:cover;display:block}
 .photos button{position:absolute;top:4px;right:4px;min-height:0;width:26px;height:26px;padding:0;border-radius:50%;background:#000a;color:#fff;border:0;font-size:14px}
+.bnote{padding:10px 16px 14px;border-top:1px solid var(--line)}
+.bnote label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.bnote textarea{min-height:56px}
+.tick li.bn{display:block;color:var(--muted);font-style:italic;border:0;padding-top:0}
 .evlink{display:block;word-break:break-all;font-weight:600;color:var(--ink);margin:6px 0}
 .grp-actions button,.grp-actions .btn{min-height:36px;padding:6px 12px;font-size:13px}
 .item{display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid var(--line)}
@@ -194,6 +198,7 @@ function renderGroups(){
         <input type="number" inputmode="numeric" min="0" data-k="${k}" value="${v === undefined ? '' : v}" aria-label="${esc(name)} count">
         <button type="button" data-d="1" aria-label="One more">+</button></div></div>`;
     });
+    h += `<div class="bnote"><label for="bn${gi}">Notes for this box</label><textarea id="bn${gi}" rows="2" data-bn="${gi}" placeholder="e.g. Replace pin on moka lid">${esc((state.bn || {})[gi] || '')}</textarea></div>`;
     h += '</details>';
   });
   $('#groups').innerHTML = h; setTimeout(renderPhotos, 0);
@@ -233,7 +238,7 @@ $('#groups').addEventListener('click', e => {
     inp.value = Math.max(0, next); setCount(k, Math.max(0, next));
   }
 });
-$('#groups').addEventListener('input', e => { const k = e.target.dataset.k; if (k) setCount(k, e.target.value === '' ? '' : Number(e.target.value)); });
+$('#groups').addEventListener('input', e => { if (e.target.dataset.bn !== undefined) { state.bn = state.bn || {}; state.bn[e.target.dataset.bn] = e.target.value; persist(); renderTick(); return; } const k = e.target.dataset.k; if (k) setCount(k, e.target.value === '' ? '' : Number(e.target.value)); });
 $('#groups').addEventListener('toggle', e => { const g = e.target.dataset && e.target.dataset.g; if (g !== undefined) { state.open[g] = e.target.open; persist(); } }, true);
 $('#notes').value = state.notes || '';
 $('#notes').addEventListener('input', e => { state.notes = e.target.value; persist(); renderTick(); });
@@ -271,7 +276,7 @@ function rows(){
 function renderTick(){
   let h = '', lastG = '';
   rows().forEach(r => {
-    if (r.g !== lastG) { h += `<li class="h">${esc(r.g)}</li>`; lastG = r.g; }
+    if (r.g !== lastG) { h += `<li class="h">${esc(r.g)}</li>`; const n = boxNote(r.g); if (n) h += `<li class="bn">Note: ${esc(n)}</li>`; lastG = r.g; }
     const st = status(r.v, r.exp);
     h += `<li class="${st}"><span>${esc(r.n)}</span><b>${r.v === undefined ? '–' : r.v}${st === 'short' ? ' of ' + r.exp : ''}</b></li>`;
   });
@@ -283,9 +288,11 @@ $('#openZoho').onclick = () => {
   if (!state.link) { $('#noBase').hidden = false; $('#setup').scrollIntoView({behavior:'smooth'}); toast('Load the Step 2 link first'); return; }
   persist(); window.open(state.link, '_blank', 'noopener');
 };
+function boxNote(g){ const gi = GROUPS.findIndex(x => x[0] === g); return ((state.bn || {})[gi] || '').trim(); }
+const boxNotesText = () => GROUPS.map(([g]) => boxNote(g) ? `${g}: ${boxNote(g)}` : '').filter(Boolean).join('\n');
 const shortText = () => { const s = rows().filter(r => status(r.v, r.exp) === 'short'); return s.length ? s.map(r => `${r.n}: ${r.v} of ${r.exp} (${r.exp - r.v} short)`).join('\n') : 'Nothing short'; };
-$('#copyShort').onclick = () => copy('Short items\n' + shortText() + (state.notes ? '\n\nNotes\n' + state.notes : ''));
-$('#copyAll').onclick = () => { let t = 'Equipment and Consumables List' + (state.vehicle ? ' - ' + state.vehicle : '') + '\n', lg = ''; rows().forEach(r => { if (r.g !== lg) { t += '\n' + r.g + '\n'; lg = r.g; } t += `  ${r.n}: ${r.v === undefined ? 'not counted' : r.v} (expected ${r.exp})\n`; }); if (state.notes) t += '\nNotes\n' + state.notes; copy(t); };
+$('#copyShort').onclick = () => copy('Short items\n' + shortText() + (boxNotesText() ? '\n\nBox notes\n' + boxNotesText() : '') + (state.notes ? '\n\nNotes\n' + state.notes : ''));
+$('#copyAll').onclick = () => { let t = 'Equipment and Consumables List' + (state.vehicle ? ' - ' + state.vehicle : '') + '\n', lg = ''; rows().forEach(r => { if (r.g !== lg) { t += '\n' + r.g + '\n' + (boxNote(r.g) ? '  Note: ' + boxNote(r.g) + '\n' : ''); lg = r.g; } t += `  ${r.n}: ${r.v === undefined ? 'not counted' : r.v} (expected ${r.exp})\n`; }); if (state.notes) t += '\nNotes\n' + state.notes; copy(t); };
 $('#jumpSend').onclick = () => $('#send').scrollIntoView({behavior:'smooth'});
 $('#clearBtn').onclick = e => {
   const b = e.currentTarget;
@@ -336,12 +343,13 @@ function showEvidence(){
 }
 $('#evCopy').onclick = () => copy(state.evidenceUrl || '');
 $('#evShare').onclick = async () => { const u = state.evidenceUrl; if (!u) return; if (navigator.share) { try { await navigator.share({title:'Equipment photos', url:u}); return; } catch(e){ if (e.name === 'AbortError') return; } } copy(u); };
+function vehicleName(){ if (state.vehicle) return state.vehicle; try { return (JSON.parse(localStorage.getItem('sharebus-step3-v1') || '{}').v || {}).vehiclename || ''; } catch(e){ return ''; } }
 async function buildEvidence(list){
   const rows = [];
-  GROUPS.forEach(([g], gi) => { const ps = list.filter(p => p.f === 'g' + gi); if (ps.length) rows.push({desc: g, detail: groupDetail(gi), photos: ps}); });
-  const np = list.filter(p => p.f === 'notes'); if (np.length) rows.push({desc: 'Notes', detail: state.notes || '', photos: np});
+  GROUPS.forEach(([g], gi) => { const ps = list.filter(p => p.f === 'g' + gi); const note = boxNote(g); if (ps.length || note) rows.push({desc: g, detail: groupDetail(gi), note, photos: ps}); });
+  const np = list.filter(p => p.f === 'notes'); if (np.length || (state.notes || '').trim()) rows.push({desc: 'General notes', note: state.notes || '', photos: np});
   const st = $('#evStatus'); st.hidden = false;
-  const url = await SBEvidence.publish({kind:'equipment', title:`${state.vehicle || 'Bus'}: equipment photos`,
+  const url = await SBEvidence.publish({kind:'equipment', title:`${vehicleName() || 'Bus'}: equipment photos`,
     subtitle:`Equipment and Consumables List, ${new Date().toLocaleDateString('en-AU',{timeZone:'Australia/Melbourne',weekday:'long',day:'numeric',month:'long',year:'numeric'})}. ${list.length} photo${list.length === 1 ? '' : 's'}.`,
     rows, onProgress: m => st.textContent = m});
   st.hidden = true; state.evidenceUrl = url; persist(); showEvidence();
@@ -350,7 +358,7 @@ $('#sendBtn').onclick = async e => {
   const b = e.currentTarget;
   if (!state.link) { $('#noBase').hidden = false; $('#setup').scrollIntoView({behavior:'smooth'}); toast('Load the Step 2 link first'); return; }
   const list = await photos.all();
-  if (list.length) {
+  if (list.length || boxNotesText()) {
     if (!SBEvidence.getKey()) { const k = $('#upKey').value.trim(); if (!k) { $('#keyBox').hidden = false; $('#upKey').focus(); toast('Enter the upload key first'); return; } SBEvidence.setKey(k); }
     b.disabled = true;
     try { await buildEvidence(list); toast('Photo page ready'); }
