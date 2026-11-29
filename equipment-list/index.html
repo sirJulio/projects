@@ -73,6 +73,14 @@ details.grp.short>summary .prog{color:var(--warn)}
 .wk{display:inline-flex;align-items:center;gap:6px;margin-top:5px;min-height:32px;padding:3px 10px;font-size:13px;font-weight:600;border-radius:8px;border:1px dashed var(--line-strong);background:transparent;color:var(--muted)}
 .wk.ok{border-style:solid;border-color:var(--ok);color:var(--ok)}
 .wk.bad{border-style:solid;border-color:var(--warn);background:var(--warn);color:#fff}
+.steps{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.steps .lab{font:500 10px ui-monospace,Menlo,monospace;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);text-align:center;margin-bottom:-4px}
+.wstep input{border-color:color-mix(in srgb,var(--ok) 60%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.chip{font-size:12px;font-weight:700;padding:3px 8px;border-radius:7px}
+.chip.g{background:var(--ok);color:#fff}
+.chip.r{background:var(--warn);color:#fff}
+.chip.n{border:1px dashed var(--line-strong);color:var(--muted);font-weight:600}
 .item.faulty{box-shadow:inset 4px 0 0 var(--warn)}
 .evlink{display:block;word-break:break-all;font-weight:600;color:var(--ink);margin:6px 0}
 .grp-actions button,.grp-actions .btn{min-height:36px;padding:6px 12px;font-size:13px}
@@ -181,6 +189,25 @@ const TESTABLE = new Set(['Can Opener','Multi Cooker','Moka Coffee Pot','Butane 
   'Gas Stove and Metal Box','Water Tanks','20L Diesel Tanks','Gas Bottles','Padlocks','Power Inverter','Aux Cord','Micro USB Cable',
   'USB C Cable','Phone Holder','Soccer Ball','Beach Ball','Small Football']);
 const WK = {'' : 'Test: not checked', ok: '\u2713 Works', bad: '\u2717 Faulty'};
+/* Test result for one item. Items expected more than once get a "working" counter; single items a Works/Faulty toggle. */
+function testInfo(k){
+  const [gi, ii] = k.split('|').map(Number); const [n, exp] = GROUPS[gi][1][ii];
+  if (!TESTABLE.has(n)) return {st:''};
+  if (exp > 1) {
+    const present = state.c[k] !== undefined ? state.c[k] : exp;
+    let wn = (state.wn || {})[k];
+    if (wn === undefined) {
+      const old = (state.w || {})[k];  // marked with the old single Works/Faulty button
+      if (old === 'ok') wn = present;
+      else if (old === 'bad') return {st:'bad', multi:false, legacy:true};
+      else return {st:'', multi:true};
+    }
+    const broken = Math.max(0, present - wn);
+    return {st: broken ? 'bad' : 'ok', multi:true, working: wn, broken, present};
+  }
+  return {st: (state.w || {})[k] || ''};
+}
+const testText = (n, t) => t.multi && t.st ? `${n} (${t.working} work${t.broken ? `, ${t.broken} broken` : ''})` : n;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const id = (g, i) => g + '|' + i;
@@ -204,10 +231,12 @@ function renderGroups(){
       <div class="fph" data-pf="g${gi}"><div class="photos"></div></div>`;
     items.forEach(([name, exp], ii) => {
       const k = id(gi, ii), v = state.c[k];
-      h += `<div class="item" data-k="${k}"><div class="nm">${esc(name)}<small>expected ${exp}</small>${TESTABLE.has(name) ? `<button type="button" class="wk" data-w="${k}">${WK['']}</button>` : ''}</div>
-        <div class="step"><button type="button" data-d="-1" aria-label="One less">−</button>
+      h += `<div class="item" data-k="${k}"><div class="nm">${esc(name)}<small>expected ${exp}</small>${TESTABLE.has(name) ? (exp > 1 ? `<div class="chips"></div>` : `<button type="button" class="wk" data-w="${k}">${WK['']}</button>`) : ''}</div>
+        <div class="steps">${TESTABLE.has(name) && exp > 1 ? '<span class="lab">present</span>' : ''}<div class="step"><button type="button" data-d="-1" aria-label="One less">−</button>
         <input type="number" inputmode="numeric" min="0" data-k="${k}" value="${v === undefined ? '' : v}" aria-label="${esc(name)} count">
-        <button type="button" data-d="1" aria-label="One more">+</button></div></div>`;
+        <button type="button" data-d="1" aria-label="One more">+</button></div>${TESTABLE.has(name) && exp > 1 ? `<span class="lab">working</span><div class="step wstep"><button type="button" data-wd="-1" aria-label="One less working">−</button>
+        <input type="number" inputmode="numeric" min="0" data-wn="${k}" value="${(state.wn || {})[k] === undefined ? '' : state.wn[k]}" aria-label="${esc(name)} working">
+        <button type="button" data-wd="1" aria-label="One more working">+</button></div>` : ''}</div></div>`;
     });
     h += `<div class="bnote"><label for="bn${gi}">Notes for this box</label><textarea id="bn${gi}" rows="2" data-bn="${gi}" placeholder="e.g. Replace pin on moka lid">${esc((state.bn || {})[gi] || '')}</textarea></div>`;
     h += '</details>';
@@ -220,18 +249,24 @@ function paintItem(row){
   const exp = GROUPS[gi][1][ii][1], v = state.c[row.dataset.k];
   const st = status(v, exp);
   row.classList.toggle('ok', st === 'ok'); row.classList.toggle('short', st === 'short');
-  const w = (state.w || {})[row.dataset.k] || '', wb = row.querySelector('.wk');
-  if (wb) { wb.className = 'wk ' + w; wb.textContent = WK[w]; }
-  row.classList.toggle('faulty', w === 'bad');
+  const t = testInfo(row.dataset.k), wb = row.querySelector('.wk'), ch = row.querySelector('.chips');
+  if (wb) { wb.className = 'wk ' + t.st; wb.textContent = WK[t.st]; }
+  if (ch) ch.innerHTML = t.legacy ? '<span class="chip r">Faulty: set the working count</span>' : t.st ? `<span class="chip g">${t.working} work</span>` + (t.broken ? `<span class="chip r">${t.broken} broken</span>` : '') : '<span class="chip n">Working: not checked</span>';
+  row.classList.toggle('faulty', t.st === 'bad');
   row.querySelector('small').textContent = st === 'short' ? `expected ${exp} · ${exp - v} short` : st === 'ok' && v > exp ? `expected ${exp} · ${v - exp} extra` : `expected ${exp}`;
 }
 function paintGroup(gi){
   const el = document.querySelector(`details.grp[data-g="${gi}"]`); if (!el) return;
   const items = GROUPS[gi][1]; let done = 0, short = 0, bad = 0;
-  items.forEach(([n, exp], ii) => { const v = state.c[id(gi, ii)]; if (v !== undefined && v !== '') { done++; if (v < exp) short++; } if ((state.w || {})[id(gi, ii)] === 'bad') bad++; });
+  items.forEach(([n, exp], ii) => { const v = state.c[id(gi, ii)]; if (v !== undefined && v !== '') { done++; if (v < exp) short++; } if (testInfo(id(gi, ii)).st === 'bad') bad++; });
   el.querySelectorAll('.item').forEach(paintItem);
   el.classList.toggle('done', done === items.length && !short); el.classList.toggle('short', short > 0 || bad > 0);
   el.querySelector('.prog').textContent = `${done}/${items.length}` + (short ? ` · ${short} short` : '') + (bad ? ` · ${bad} faulty` : '') + (!short && !bad && done === items.length ? ' ✓' : '');
+}
+function setWorking(k, v){
+  state.wn = state.wn || {};
+  if (v === '' || v === null || isNaN(v)) delete state.wn[k]; else state.wn[k] = Math.max(0, Math.round(v));
+  persist(); paintGroup(Number(k.split('|')[0])); renderTick();
 }
 function setCount(k, v){
   if (v === '' || v === null || isNaN(v)) delete state.c[k]; else state.c[k] = Math.max(0, Math.round(v));
@@ -244,6 +279,13 @@ $('#groups').addEventListener('click', e => {
     const next = cur === '' ? 'ok' : cur === 'ok' ? 'bad' : '';
     if (next) state.w[b.dataset.w] = next; else delete state.w[b.dataset.w];
     persist(); paintGroup(Number(b.dataset.w.split('|')[0])); renderTick(); return;
+  }
+  if (b.dataset.wd) {
+    const row = b.closest('.item'), k = row.dataset.k, inp = row.querySelector('input[data-wn]');
+    const [gi, ii] = k.split('|').map(Number); const exp = GROUPS[gi][1][ii][1];
+    const present = state.c[k] !== undefined ? state.c[k] : exp;
+    const cur = (state.wn || {})[k]; const next = cur === undefined ? (Number(b.dataset.wd) > 0 ? present : Math.max(0, present - 1)) : Math.max(0, cur + Number(b.dataset.wd));
+    inp.value = next; setWorking(k, next); return;
   }
   if (b.dataset.all !== undefined) {
     const gi = Number(b.dataset.all);
@@ -258,7 +300,7 @@ $('#groups').addEventListener('click', e => {
     inp.value = Math.max(0, next); setCount(k, Math.max(0, next));
   }
 });
-$('#groups').addEventListener('input', e => { if (e.target.dataset.bn !== undefined) { state.bn = state.bn || {}; state.bn[e.target.dataset.bn] = e.target.value; persist(); renderTick(); return; } const k = e.target.dataset.k; if (k) setCount(k, e.target.value === '' ? '' : Number(e.target.value)); });
+$('#groups').addEventListener('input', e => { if (e.target.dataset.bn !== undefined) { state.bn = state.bn || {}; state.bn[e.target.dataset.bn] = e.target.value; persist(); renderTick(); return; } if (e.target.dataset.wn) { setWorking(e.target.dataset.wn, e.target.value === '' ? '' : Number(e.target.value)); return; } const k = e.target.dataset.k; if (k) setCount(k, e.target.value === '' ? '' : Number(e.target.value)); });
 $('#groups').addEventListener('toggle', e => { const g = e.target.dataset && e.target.dataset.g; if (g !== undefined) { state.open[g] = e.target.open; persist(); } }, true);
 $('#notes').value = state.notes || '';
 $('#notes').addEventListener('input', e => { state.notes = e.target.value; persist(); renderTick(); });
@@ -290,7 +332,7 @@ if (qp.get('link')) { history.replaceState(null, '', location.pathname); setTime
 /* export */
 function rows(){
   const out = [];
-  GROUPS.forEach(([g, items], gi) => items.forEach(([n, exp], ii) => out.push({g, n, exp, v: state.c[id(gi, ii)], w: (state.w || {})[id(gi, ii)] || '', t: TESTABLE.has(n)})));
+  GROUPS.forEach(([g, items], gi) => items.forEach(([n, exp], ii) => out.push({g, n, exp, v: state.c[id(gi, ii)], w: testInfo(id(gi, ii)).st, ti: testInfo(id(gi, ii)), t: TESTABLE.has(n)})));
   return out;
 }
 function renderTick(){
@@ -298,7 +340,7 @@ function renderTick(){
   rows().forEach(r => {
     if (r.g !== lastG) { h += `<li class="h">${esc(r.g)}</li>`; const n = boxNote(r.g); if (n) h += `<li class="bn">Note: ${esc(n)}</li>`; lastG = r.g; }
     const st = status(r.v, r.exp);
-    h += `<li class="${r.w === 'bad' ? 'short' : st}"><span>${esc(r.n)}${r.w === 'bad' ? ' (faulty)' : r.w === 'ok' ? ' (works)' : ''}</span><b>${r.v === undefined ? '–' : r.v}${st === 'short' ? ' of ' + r.exp : ''}</b></li>`;
+    h += `<li class="${r.w === 'bad' ? 'short' : st}"><span>${esc(r.n)}${r.ti.multi && r.w ? ` (${r.ti.working} work${r.ti.broken ? `, ${r.ti.broken} broken` : ''})` : r.w === 'bad' ? ' (faulty)' : r.w === 'ok' ? ' (works)' : ''}</span><b>${r.v === undefined ? '–' : r.v}${st === 'short' ? ' of ' + r.exp : ''}</b></li>`;
   });
   $('#tickList').innerHTML = h;
   const blank = rows().filter(r => r.v === undefined).length;
@@ -311,10 +353,10 @@ $('#openZoho').onclick = () => {
 function boxNote(g){ const gi = GROUPS.findIndex(x => x[0] === g); return ((state.bn || {})[gi] || '').trim(); }
 const boxNotesText = () => GROUPS.map(([g]) => boxNote(g) ? `${g}: ${boxNote(g)}` : '').filter(Boolean).join('\n');
 const shortText = () => { const s = rows().filter(r => status(r.v, r.exp) === 'short'); return s.length ? s.map(r => `${r.n}: ${r.v} of ${r.exp} (${r.exp - r.v} short)`).join('\n') : 'Nothing short'; };
-const faultyText = () => rows().filter(r => r.w === 'bad').map(r => `${r.n} (${r.g})` + (boxNote(r.g) ? `: see box note` : '')).join('\n');
+const faultyText = () => rows().filter(r => r.w === 'bad').map(r => `${testText(r.n, r.ti)} (${r.g})` + (boxNote(r.g) ? `: see box note` : '')).join('\n');
 const untestedCount = () => rows().filter(r => r.t && !r.w).length;
 $('#copyShort').onclick = () => copy('Short items\n' + shortText() + (faultyText() ? '\n\nFaulty items\n' + faultyText() : '') + (boxNotesText() ? '\n\nBox notes\n' + boxNotesText() : '') + (state.notes ? '\n\nNotes\n' + state.notes : ''));
-$('#copyAll').onclick = () => { let t = 'Equipment and Consumables List' + (state.vehicle ? ' - ' + state.vehicle : '') + '\n', lg = ''; rows().forEach(r => { if (r.g !== lg) { t += '\n' + r.g + '\n' + (boxNote(r.g) ? '  Note: ' + boxNote(r.g) + '\n' : ''); lg = r.g; } t += `  ${r.n}: ${r.v === undefined ? 'not counted' : r.v} (expected ${r.exp})${r.w === 'ok' ? ', works' : r.w === 'bad' ? ', FAULTY' : ''}\n`; }); if (state.notes) t += '\nNotes\n' + state.notes; copy(t); };
+$('#copyAll').onclick = () => { let t = 'Equipment and Consumables List' + (state.vehicle ? ' - ' + state.vehicle : '') + '\n', lg = ''; rows().forEach(r => { if (r.g !== lg) { t += '\n' + r.g + '\n' + (boxNote(r.g) ? '  Note: ' + boxNote(r.g) + '\n' : ''); lg = r.g; } t += `  ${r.n}: ${r.v === undefined ? 'not counted' : r.v} (expected ${r.exp})${r.ti.multi && r.w ? `, ${r.ti.working} work, ${r.ti.broken} BROKEN`.replace(', 0 BROKEN','') : r.w === 'ok' ? ', works' : r.w === 'bad' ? ', FAULTY' : ''}\n`; }); if (state.notes) t += '\nNotes\n' + state.notes; copy(t); };
 $('#jumpSend').onclick = () => $('#send').scrollIntoView({behavior:'smooth'});
 $('#clearBtn').onclick = e => {
   const b = e.currentTarget;
@@ -355,7 +397,7 @@ document.addEventListener('click', async e => {
 function groupDetail(gi){
   const items = GROUPS[gi][1]; let counted = 0; const short = [], bad = [], ok = [];
   items.forEach(([n, exp], ii) => { const v = state.c[id(gi, ii)]; if (v !== undefined) { counted++; if (v < exp) short.push(`${n} ${v} of ${exp}`); }
-    const w = (state.w || {})[id(gi, ii)]; if (w === 'bad') bad.push(n); if (w === 'ok') ok.push(n); });
+    const t = testInfo(id(gi, ii)); if (t.st === 'bad') bad.push(testText(n, t)); if (t.st === 'ok') ok.push(testText(n, t)); });
   return `${counted} of ${items.length} items counted.` + (short.length ? ` Short: ${short.join('; ')}.` : counted ? ' Nothing short.' : '')
     + (bad.length ? ` Faulty: ${bad.join('; ')}.` : '') + (ok.length ? ` Tested working: ${ok.join('; ')}.` : '');
 }
@@ -370,7 +412,7 @@ $('#evShare').onclick = async () => { const u = state.evidenceUrl; if (!u) retur
 function vehicleName(){ if (state.vehicle) return state.vehicle; try { return (JSON.parse(localStorage.getItem('sharebus-step3-v1') || '{}').v || {}).vehiclename || ''; } catch(e){ return ''; } }
 async function buildEvidence(list){
   const rows = [];
-  GROUPS.forEach(([g], gi) => { const ps = list.filter(p => p.f === 'g' + gi); const note = boxNote(g); const hasBad = GROUPS[gi][1].some((_, ii) => (state.w || {})[id(gi, ii)] === 'bad'); if (ps.length || note || hasBad) rows.push({desc: g, detail: groupDetail(gi), note, photos: ps}); });
+  GROUPS.forEach(([g], gi) => { const ps = list.filter(p => p.f === 'g' + gi); const note = boxNote(g); const hasBad = GROUPS[gi][1].some((_, ii) => testInfo(id(gi, ii)).st === 'bad'); if (ps.length || note || hasBad) rows.push({desc: g, detail: groupDetail(gi), note, photos: ps}); });
   const np = list.filter(p => p.f === 'notes'); if (np.length || (state.notes || '').trim()) rows.push({desc: 'General notes', note: state.notes || '', photos: np});
   const st = $('#evStatus'); st.hidden = false;
   const url = await SBEvidence.publish({kind:'equipment', title:`${vehicleName() || 'Bus'}: equipment photos`,
