@@ -70,6 +70,10 @@ details.grp.short>summary .prog{color:var(--warn)}
 .bnote label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
 .bnote textarea{min-height:56px}
 .tick li.bn{display:block;color:var(--muted);font-style:italic;border:0;padding-top:0}
+.wk{display:inline-flex;align-items:center;gap:6px;margin-top:5px;min-height:32px;padding:3px 10px;font-size:13px;font-weight:600;border-radius:8px;border:1px dashed var(--line-strong);background:transparent;color:var(--muted)}
+.wk.ok{border-style:solid;border-color:var(--ok);color:var(--ok)}
+.wk.bad{border-style:solid;border-color:var(--warn);background:var(--warn);color:#fff}
+.item.faulty{box-shadow:inset 4px 0 0 var(--warn)}
 .evlink{display:block;word-break:break-all;font-weight:600;color:var(--ink);margin:6px 0}
 .grp-actions button,.grp-actions .btn{min-height:36px;padding:6px 12px;font-size:13px}
 .item{display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid var(--line)}
@@ -170,6 +174,13 @@ nav.bar .wrap>*{flex:1}
 /* Items and expected quantities from the Susie Equipment and Consumables List, 6 Nov 2026. */
 const GROUPS = [["Kitchen 01 Box", [["Kitchen 01 Box (Storage Box)", 1], ["Chef Knife", 2], ["Peeler", 1], ["Scissors", 2], ["Grater", 1], ["Wooden Spoons", 2], ["BBQ Tool Kit", 1], ["Can Opener", 1], ["Spatula", 1], ["Chopping Board", 3], ["Medium Saucepan", 1], ["Large Saucepan", 1], ["Serving Spoon", 2], ["Spaghetti Spoon", 1], ["Flipper", 3], ["Masher", 1], ["Tongs", 1], ["Universal Lid", 1], ["Frying Pan 28", 1], ["Frying Pan 30", 1]]], ["Kitchen 02 Box", [["Kitchen 02 Box (Storage Box)", 1], ["Serving Bowl", 1], ["Multi Cooker", 1], ["Cups", 14], ["Plates", 14], ["Bowls", 14], ["Spoons", 16], ["Forks", 16], ["Steak Knives", 12], ["Butter Knives", 4], ["Container for Cutlery", 1]]], ["Kitchen 03 Box", [["Kitchen 03 Box (Storage Box)", 1], ["Storage Containers", 6], ["Colander", 1], ["Alfoil", 1], ["Pepper", 1], ["Salt", 1], ["Olive Oil", 1]]], ["Breakfast Box", [["Breakfast Box (Storage Box)", 1], ["Butane Stove", 1], ["Moka Coffee Pot", 1], ["Butane Cans", 6]]], ["Games Box", [["Games Box (Storage Box)", 1], ["Hammock", 1], ["Snorkel and Mask", 6], ["Uno Cards", 1], ["Playing Cards", 2], ["Frisbee", 1], ["Soccer Ball", 1], ["Beach Ball", 1], ["Small Football", 1], ["Ball Pump", 1], ["Inflatable Needles Kit", 2]]], ["Cleaning Box", [["Cleaning Box (Storage Box)", 1], ["Tea Towels", 10], ["Dustpan and Brush", 2], ["Spray and Wipe", 1], ["Bug Repellent", 1], ["Toilet Paper", 10], ["Lighter", 3], ["Rubbish Bags", 10], ["Washing Powder for Clothes (500g)", 1], ["Sponges", 6], ["Dishwashing Liquid", 1], ["Paper Towel", 1], ["Clothes Pegs", 1]]], ["Sleep Box", [["Sleep Box (Storage Box)", 1], ["Self Inflating Pillows", 14]]], ["Electrical Box", [["Electrical Box (Storage Box)", 1], ["Portable Lanterns", 4], ["Handheld Lights", 2], ["Power Board", 1], ["Extension Cord", 1], ["Rope for Clothes", 1], ["Water Tank Tap (Already on the Tank)", 4], ["Cloth Tape", 1], ["Cable Ties", 10]]], ["Mechanical Box", [["Mechanical Box (Storage Box)", 1], ["Tool Kit", 1], ["Saw", 1], ["Tool to Remove Tyre", 1], ["Bottle Jack", 1], ["Jumper Leads", 1], ["Wheel Clamp", 1]]], ["Tent Accessory Box", [["Tent Accessory Box (Storage Box)", 1], ["Bag", 1], ["Tent Pegs", 50], ["Rubber Mallets", 3], ["Red Caps", 5], ["Yellow Caps", 5], ["Trailer Blocks", 2]]], ["Equipment Inside Trailer", [["4 Person Canvas Tents", 4], ["Extending Tent Poles", 6], ["Self Inflating Mattresses", 12], ["85L Dometic Esky", 1], ["Grill Plate 1", 1], ["48L Storage Box (Empty for Food)", 1], ["Folding Tables", 2], ["Folding Benches", 4], ["Bus Spare Tyre", 1], ["Trailer Spare Tyre", 1], ["Gas Stove and Metal Box", 1], ["Broom", 1], ["Camping Shovel", 1], ["Dishwashing Bucket", 2], ["Water Tanks", 4]]], ["Equipment Outside Trailer", [["20L Diesel Tanks", 2], ["Gas Bottles", 2], ["Padlocks", 5]]], ["Equipment Inside Bus", [["First Aid Kit", 2], ["Power Inverter", 1], ["Power Board", 1], ["Aux Cord", 1], ["Micro USB Cable", 1], ["USB C Cable", 1], ["Phone Holder", 1], ["Sunscreen", 2]]], ["Folders", [["Trip Information Folder (Blue Folder)", 1], ["Folder With Credit Card", 1]]]];
 const KEY = 'sharebus-step2-v1';
+/* Items that need a "does it work" check */
+const TESTABLE = new Set(['Can Opener','Multi Cooker','Moka Coffee Pot','Butane Stove','Butane Cans','Ball Pump','Inflatable Needles Kit',
+  'Spray and Wipe','Lighter','Self Inflating Pillows','Portable Lanterns','Handheld Lights','Power Board','Extension Cord',
+  'Water Tank Tap (Already on the Tank)','Bottle Jack','Jumper Leads','Wheel Clamp','Tool to Remove Tyre','Self Inflating Mattresses','85L Dometic Esky',
+  'Gas Stove and Metal Box','Water Tanks','20L Diesel Tanks','Gas Bottles','Padlocks','Power Inverter','Aux Cord','Micro USB Cable',
+  'USB C Cable','Phone Holder','Soccer Ball','Beach Ball','Small Football']);
+const WK = {'' : 'Test: not checked', ok: '\u2713 Works', bad: '\u2717 Faulty'};
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const id = (g, i) => g + '|' + i;
@@ -193,7 +204,7 @@ function renderGroups(){
       <div class="fph" data-pf="g${gi}"><div class="photos"></div></div>`;
     items.forEach(([name, exp], ii) => {
       const k = id(gi, ii), v = state.c[k];
-      h += `<div class="item" data-k="${k}"><div class="nm">${esc(name)}<small>expected ${exp}</small></div>
+      h += `<div class="item" data-k="${k}"><div class="nm">${esc(name)}<small>expected ${exp}</small>${TESTABLE.has(name) ? `<button type="button" class="wk" data-w="${k}">${WK['']}</button>` : ''}</div>
         <div class="step"><button type="button" data-d="-1" aria-label="One less">−</button>
         <input type="number" inputmode="numeric" min="0" data-k="${k}" value="${v === undefined ? '' : v}" aria-label="${esc(name)} count">
         <button type="button" data-d="1" aria-label="One more">+</button></div></div>`;
@@ -209,15 +220,18 @@ function paintItem(row){
   const exp = GROUPS[gi][1][ii][1], v = state.c[row.dataset.k];
   const st = status(v, exp);
   row.classList.toggle('ok', st === 'ok'); row.classList.toggle('short', st === 'short');
+  const w = (state.w || {})[row.dataset.k] || '', wb = row.querySelector('.wk');
+  if (wb) { wb.className = 'wk ' + w; wb.textContent = WK[w]; }
+  row.classList.toggle('faulty', w === 'bad');
   row.querySelector('small').textContent = st === 'short' ? `expected ${exp} · ${exp - v} short` : st === 'ok' && v > exp ? `expected ${exp} · ${v - exp} extra` : `expected ${exp}`;
 }
 function paintGroup(gi){
   const el = document.querySelector(`details.grp[data-g="${gi}"]`); if (!el) return;
-  const items = GROUPS[gi][1]; let done = 0, short = 0;
-  items.forEach(([n, exp], ii) => { const v = state.c[id(gi, ii)]; if (v !== undefined && v !== '') { done++; if (v < exp) short++; } });
+  const items = GROUPS[gi][1]; let done = 0, short = 0, bad = 0;
+  items.forEach(([n, exp], ii) => { const v = state.c[id(gi, ii)]; if (v !== undefined && v !== '') { done++; if (v < exp) short++; } if ((state.w || {})[id(gi, ii)] === 'bad') bad++; });
   el.querySelectorAll('.item').forEach(paintItem);
-  el.classList.toggle('done', done === items.length && !short); el.classList.toggle('short', short > 0);
-  el.querySelector('.prog').textContent = `${done}/${items.length}` + (short ? ` · ${short} short` : done === items.length ? ' ✓' : '');
+  el.classList.toggle('done', done === items.length && !short); el.classList.toggle('short', short > 0 || bad > 0);
+  el.querySelector('.prog').textContent = `${done}/${items.length}` + (short ? ` · ${short} short` : '') + (bad ? ` · ${bad} faulty` : '') + (!short && !bad && done === items.length ? ' ✓' : '');
 }
 function setCount(k, v){
   if (v === '' || v === null || isNaN(v)) delete state.c[k]; else state.c[k] = Math.max(0, Math.round(v));
@@ -225,6 +239,12 @@ function setCount(k, v){
 }
 $('#groups').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.w) {
+    state.w = state.w || {}; const cur = state.w[b.dataset.w] || '';
+    const next = cur === '' ? 'ok' : cur === 'ok' ? 'bad' : '';
+    if (next) state.w[b.dataset.w] = next; else delete state.w[b.dataset.w];
+    persist(); paintGroup(Number(b.dataset.w.split('|')[0])); renderTick(); return;
+  }
   if (b.dataset.all !== undefined) {
     const gi = Number(b.dataset.all);
     GROUPS[gi][1].forEach(([n, exp], ii) => { const k = id(gi, ii); if (state.c[k] === undefined) state.c[k] = exp; });
@@ -270,7 +290,7 @@ if (qp.get('link')) { history.replaceState(null, '', location.pathname); setTime
 /* export */
 function rows(){
   const out = [];
-  GROUPS.forEach(([g, items], gi) => items.forEach(([n, exp], ii) => out.push({g, n, exp, v: state.c[id(gi, ii)]})));
+  GROUPS.forEach(([g, items], gi) => items.forEach(([n, exp], ii) => out.push({g, n, exp, v: state.c[id(gi, ii)], w: (state.w || {})[id(gi, ii)] || '', t: TESTABLE.has(n)})));
   return out;
 }
 function renderTick(){
@@ -278,7 +298,7 @@ function renderTick(){
   rows().forEach(r => {
     if (r.g !== lastG) { h += `<li class="h">${esc(r.g)}</li>`; const n = boxNote(r.g); if (n) h += `<li class="bn">Note: ${esc(n)}</li>`; lastG = r.g; }
     const st = status(r.v, r.exp);
-    h += `<li class="${st}"><span>${esc(r.n)}</span><b>${r.v === undefined ? '–' : r.v}${st === 'short' ? ' of ' + r.exp : ''}</b></li>`;
+    h += `<li class="${r.w === 'bad' ? 'short' : st}"><span>${esc(r.n)}${r.w === 'bad' ? ' (faulty)' : r.w === 'ok' ? ' (works)' : ''}</span><b>${r.v === undefined ? '–' : r.v}${st === 'short' ? ' of ' + r.exp : ''}</b></li>`;
   });
   $('#tickList').innerHTML = h;
   const blank = rows().filter(r => r.v === undefined).length;
@@ -291,8 +311,10 @@ $('#openZoho').onclick = () => {
 function boxNote(g){ const gi = GROUPS.findIndex(x => x[0] === g); return ((state.bn || {})[gi] || '').trim(); }
 const boxNotesText = () => GROUPS.map(([g]) => boxNote(g) ? `${g}: ${boxNote(g)}` : '').filter(Boolean).join('\n');
 const shortText = () => { const s = rows().filter(r => status(r.v, r.exp) === 'short'); return s.length ? s.map(r => `${r.n}: ${r.v} of ${r.exp} (${r.exp - r.v} short)`).join('\n') : 'Nothing short'; };
-$('#copyShort').onclick = () => copy('Short items\n' + shortText() + (boxNotesText() ? '\n\nBox notes\n' + boxNotesText() : '') + (state.notes ? '\n\nNotes\n' + state.notes : ''));
-$('#copyAll').onclick = () => { let t = 'Equipment and Consumables List' + (state.vehicle ? ' - ' + state.vehicle : '') + '\n', lg = ''; rows().forEach(r => { if (r.g !== lg) { t += '\n' + r.g + '\n' + (boxNote(r.g) ? '  Note: ' + boxNote(r.g) + '\n' : ''); lg = r.g; } t += `  ${r.n}: ${r.v === undefined ? 'not counted' : r.v} (expected ${r.exp})\n`; }); if (state.notes) t += '\nNotes\n' + state.notes; copy(t); };
+const faultyText = () => rows().filter(r => r.w === 'bad').map(r => `${r.n} (${r.g})` + (boxNote(r.g) ? `: see box note` : '')).join('\n');
+const untestedCount = () => rows().filter(r => r.t && !r.w).length;
+$('#copyShort').onclick = () => copy('Short items\n' + shortText() + (faultyText() ? '\n\nFaulty items\n' + faultyText() : '') + (boxNotesText() ? '\n\nBox notes\n' + boxNotesText() : '') + (state.notes ? '\n\nNotes\n' + state.notes : ''));
+$('#copyAll').onclick = () => { let t = 'Equipment and Consumables List' + (state.vehicle ? ' - ' + state.vehicle : '') + '\n', lg = ''; rows().forEach(r => { if (r.g !== lg) { t += '\n' + r.g + '\n' + (boxNote(r.g) ? '  Note: ' + boxNote(r.g) + '\n' : ''); lg = r.g; } t += `  ${r.n}: ${r.v === undefined ? 'not counted' : r.v} (expected ${r.exp})${r.w === 'ok' ? ', works' : r.w === 'bad' ? ', FAULTY' : ''}\n`; }); if (state.notes) t += '\nNotes\n' + state.notes; copy(t); };
 $('#jumpSend').onclick = () => $('#send').scrollIntoView({behavior:'smooth'});
 $('#clearBtn').onclick = e => {
   const b = e.currentTarget;
@@ -331,9 +353,11 @@ document.addEventListener('click', async e => {
   await photos.del(t.dataset.del); renderPhotos();
 });
 function groupDetail(gi){
-  const items = GROUPS[gi][1]; let counted = 0; const short = [];
-  items.forEach(([n, exp], ii) => { const v = state.c[id(gi, ii)]; if (v !== undefined) { counted++; if (v < exp) short.push(`${n} ${v} of ${exp}`); } });
-  return `${counted} of ${items.length} items counted.` + (short.length ? ` Short: ${short.join('; ')}.` : counted ? ' Nothing short.' : '');
+  const items = GROUPS[gi][1]; let counted = 0; const short = [], bad = [], ok = [];
+  items.forEach(([n, exp], ii) => { const v = state.c[id(gi, ii)]; if (v !== undefined) { counted++; if (v < exp) short.push(`${n} ${v} of ${exp}`); }
+    const w = (state.w || {})[id(gi, ii)]; if (w === 'bad') bad.push(n); if (w === 'ok') ok.push(n); });
+  return `${counted} of ${items.length} items counted.` + (short.length ? ` Short: ${short.join('; ')}.` : counted ? ' Nothing short.' : '')
+    + (bad.length ? ` Faulty: ${bad.join('; ')}.` : '') + (ok.length ? ` Tested working: ${ok.join('; ')}.` : '');
 }
 function showKeyBox(){ $('#keyBox').hidden = !!SBEvidence.getKey(); }
 $('#upKey').addEventListener('change', e => SBEvidence.setKey(e.target.value));
@@ -346,7 +370,7 @@ $('#evShare').onclick = async () => { const u = state.evidenceUrl; if (!u) retur
 function vehicleName(){ if (state.vehicle) return state.vehicle; try { return (JSON.parse(localStorage.getItem('sharebus-step3-v1') || '{}').v || {}).vehiclename || ''; } catch(e){ return ''; } }
 async function buildEvidence(list){
   const rows = [];
-  GROUPS.forEach(([g], gi) => { const ps = list.filter(p => p.f === 'g' + gi); const note = boxNote(g); if (ps.length || note) rows.push({desc: g, detail: groupDetail(gi), note, photos: ps}); });
+  GROUPS.forEach(([g], gi) => { const ps = list.filter(p => p.f === 'g' + gi); const note = boxNote(g); const hasBad = GROUPS[gi][1].some((_, ii) => (state.w || {})[id(gi, ii)] === 'bad'); if (ps.length || note || hasBad) rows.push({desc: g, detail: groupDetail(gi), note, photos: ps}); });
   const np = list.filter(p => p.f === 'notes'); if (np.length || (state.notes || '').trim()) rows.push({desc: 'General notes', note: state.notes || '', photos: np});
   const st = $('#evStatus'); st.hidden = false;
   const url = await SBEvidence.publish({kind:'equipment', title:`${vehicleName() || 'Bus'}: equipment photos`,
@@ -358,7 +382,7 @@ $('#sendBtn').onclick = async e => {
   const b = e.currentTarget;
   if (!state.link) { $('#noBase').hidden = false; $('#setup').scrollIntoView({behavior:'smooth'}); toast('Load the Step 2 link first'); return; }
   const list = await photos.all();
-  if (list.length || boxNotesText()) {
+  if (list.length || boxNotesText() || faultyText()) {
     if (!SBEvidence.getKey()) { const k = $('#upKey').value.trim(); if (!k) { $('#keyBox').hidden = false; $('#upKey').focus(); toast('Enter the upload key first'); return; } SBEvidence.setKey(k); }
     b.disabled = true;
     try { await buildEvidence(list); toast('Photo page ready'); }
