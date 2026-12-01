@@ -500,20 +500,27 @@ $('#finalLists').addEventListener('change', e => {
 
 /* ---------- Fill Zoho: counts copied here, pasted into the bookmark on the Zoho page ---------- */
 function fillPayload(){
-  const m = {};
-  GROUPS.forEach(([g, items], gi) => items.forEach(([n, exp, grid, row], ii) => {
-    const k = id(gi, ii), v = state.c[k], t = testInfo(k), notes = [];
-    if (v !== undefined) m[`${grid}_row${row}_column1`] = String(v);
-    if (t.multi && t.st) notes.push(`${t.working} work` + (t.broken ? `, ${t.broken} broken` : ''));
-    else if (t.st === 'bad') notes.push('Faulty');
-    if (v !== undefined && v < exp) notes.push(`${exp - v} short`);
-    if (ii === 0 && boxNote(g)) notes.push('Box note: ' + boxNote(g));
-    if (notes.length) m[`${grid}_row${row}_column2`] = notes.join('. ');
-  }));
-  const cb = []; FINAL.forEach(([f]) => (state.fc && state.fc[f] || []).forEach(o => cb.push([f, o])));
-  return 'SHAREBUS-FILL ' + JSON.stringify({v:1, m, cb});
+  // Compact on purpose: phone prompt boxes can mangle long pastes. Format v2:
+  // {g:[[gridField,[qty by row, null if not counted],{row:note}]...], c:{checkboxField:[option index...]}}
+  const g = [];
+  GROUPS.forEach(([gname, items], gi) => {
+    const grid = items[0][2], q = [], notes = {};
+    items.forEach(([n, exp, , row], ii) => {
+      const k = id(gi, ii), v = state.c[k], t = testInfo(k), nt = [];
+      q[row - 1] = v === undefined ? null : v;
+      if (t.multi && t.st) nt.push(`${t.working} work` + (t.broken ? `, ${t.broken} broken` : ''));
+      else if (t.st === 'bad') nt.push('Faulty');
+      if (v !== undefined && v < exp) nt.push(`${exp - v} short`);
+      if (ii === 0 && boxNote(gname)) nt.push('Box note: ' + boxNote(gname).replace(/\s+/g, ' '));
+      if (nt.length) notes[row] = nt.join('. ');
+    });
+    for (let i = 0; i < q.length; i++) if (q[i] === undefined) q[i] = null;
+    g.push(Object.keys(notes).length ? [grid, q, notes] : [grid, q]);
+  });
+  const c = {}; FINAL.forEach(([f, , opts]) => { const sel = (state.fc && state.fc[f] || []).map(o => opts.indexOf(o)).filter(i => i >= 0); if (sel.length) c[f] = sel; });
+  return 'SB2' + JSON.stringify({g, c});
 }
-const BOOKMARKLET = "javascript:(function(){var t=prompt('Paste the counts from your Share Bus equipment page');if(!t)return;var d;try{d=JSON.parse(t.slice(t.indexOf('{')))}catch(e){alert('That paste did not work. Tap Copy counts for Zoho on your equipment page, then try again.');return}var n=0,miss=0,set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;for(var k in d.m){var el=document.getElementById(k);if(!el){miss++;continue}set.call(el,d.m[k]);['input','keyup','change','blur'].forEach(function(x){el.dispatchEvent(new Event(x,{bubbles:true}))});n++}(d.cb||[]).forEach(function(c){var els=document.getElementsByName(c[0]);for(var i=0;i<els.length;i++){if(els[i].value===c[1]&&!els[i].checked){els[i].click();n++}}});alert('Filled '+n+' boxes'+(miss?'. '+miss+' were not found on this page':'')+'. Check it over before you submit.')})();";
+const BOOKMARKLET = "javascript:(function(){var t=prompt('Paste the counts from your Share Bus equipment page');if(!t){alert('Nothing was pasted. Long-press the box, tap Paste, then OK.');return}var d;try{d=JSON.parse(t.slice(t.indexOf('{')).trim())}catch(e){alert('That paste did not work ('+t.length+' characters arrived, starting '+t.slice(0,12)+'). Tell Claude what this says.');return}var n=0,miss=0,set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;function put(id,v){var el=document.getElementById(id);if(!el){miss++;return}set.call(el,v);['input','keyup','change','blur'].forEach(function(x){el.dispatchEvent(new Event(x,{bubbles:true}))});n++}(d.g||[]).forEach(function(g){g[1].forEach(function(q,i){if(q!==null)put(g[0]+'_row'+(i+1)+'_column1',String(q))});var ns=g[2]||{};for(var r in ns)put(g[0]+'_row'+r+'_column2',ns[r])});var m=d.m||{};for(var k in m)put(k,m[k]);var c=d.c||{};for(var f in c){var els=document.getElementsByName(f);c[f].forEach(function(i){var el=els[i];if(el&&!el.checked){el.click();n++}})}alert('Filled '+n+' boxes'+(miss?'. '+miss+' are not on this page':'')+'. Check it over before you submit.')})();";
 $('#copyFill').onclick = () => { copy(fillPayload()); toast('Counts copied. In Zoho, run your SB fill bookmark and paste'); };
 $('#copyBm').onclick = () => copy(BOOKMARKLET);
 renderFinal();
