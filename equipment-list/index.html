@@ -512,7 +512,7 @@ function fillPayload(){
       else if (t.st === 'bad') nt.push('Faulty');
       if (v !== undefined && v < exp) nt.push(`${exp - v} short`);
       if (ii === 0 && boxNote(gname)) nt.push('Box note: ' + boxNote(gname).replace(/\s+/g, ' '));
-      if (nt.length) notes[row] = nt.join('. ');
+      if (nt.length) { let s = nt.join('. '); if (s.length > 500) s = s.slice(0, 470) + '… (full note on evidence page)'; notes[row] = s; } // Zoho Notes boxes take 500 characters
     });
     for (let i = 0; i < q.length; i++) if (q[i] === undefined) q[i] = null;
     g.push(Object.keys(notes).length ? [grid, q, notes] : [grid, q]);
