@@ -520,7 +520,7 @@ function fillPayload(){
   const c = {}; FINAL.forEach(([f, , opts]) => { const sel = (state.fc && state.fc[f] || []).map(o => opts.indexOf(o)).filter(i => i >= 0); if (sel.length) c[f] = sel; });
   return 'SB2' + JSON.stringify({g, c});
 }
-const BOOKMARKLET = "javascript:(function(){var t=prompt('Paste the counts from your Share Bus equipment page');if(!t){alert('Nothing was pasted. Long-press the box, tap Paste, then OK.');return}var d;try{d=JSON.parse(t.slice(t.indexOf('{')).trim())}catch(e){alert('That paste did not work ('+t.length+' characters arrived, starting '+t.slice(0,12)+'). Tell Claude what this says.');return}var n=0,miss=0,set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;function put(id,v){var el=document.getElementById(id);if(!el){miss++;return}set.call(el,v);['input','keyup','change','blur'].forEach(function(x){el.dispatchEvent(new Event(x,{bubbles:true}))});n++}(d.g||[]).forEach(function(g){g[1].forEach(function(q,i){if(q!==null)put(g[0]+'_row'+(i+1)+'_column1',String(q))});var ns=g[2]||{};for(var r in ns)put(g[0]+'_row'+r+'_column2',ns[r])});var m=d.m||{};for(var k in m)put(k,m[k]);var c=d.c||{};for(var f in c){var els=document.getElementsByName(f);c[f].forEach(function(i){var el=els[i];if(el&&!el.checked){el.click();n++}})}alert('Filled '+n+' boxes'+(miss?'. '+miss+' are not on this page':'')+'. Check it over before you submit.')})();";
+const BOOKMARKLET = SBEvidence.BOOKMARKLET;
 $('#copyFill').onclick = () => { copy(fillPayload()); toast('Counts copied. In Zoho, run your SB fill bookmark and paste'); };
 $('#copyBm').onclick = () => copy(BOOKMARKLET);
 renderFinal();

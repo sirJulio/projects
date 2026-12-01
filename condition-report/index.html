@@ -86,6 +86,7 @@ details summary{cursor:pointer;font-weight:600}
 .switch a{text-decoration:none;text-align:center;padding:9px 8px;border-radius:10px;border:1px solid var(--line-strong);color:var(--muted);font-size:14px;font-weight:600;background:var(--paper)}
 .switch a[aria-current]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .switch small{display:block;font:500 10px ui-monospace,Menlo,monospace;letter-spacing:.6px;text-transform:uppercase;opacity:.8}
+.fillsetup{margin-top:12px}.fillsetup ol{padding-left:20px;margin:8px 0;font-size:14px}.fillsetup li{margin:4px 0}
 </style>
 </head>
 <body>
@@ -139,7 +140,7 @@ details summary{cursor:pointer;font-weight:600}
 
   <section class="card" id="send">
     <h2>2. Send it to Share Bus</h2>
-    <p class="sub">Send puts your photos on a photo evidence page for Jade, then opens the real Zoho form in a new tab with your text filled in. This page stays as it is, so nothing is lost if Zoho reloads. Check it over and press Submit in Zoho.</p>
+    <p class="sub">Send puts your photos on a photo evidence page for Jade, copies your answers, then opens the real Zoho form in a new tab. Run SB fill there and paste. This page stays as it is, so nothing is lost if Zoho reloads. Check it over and press Submit in Zoho.</p>
     <div id="keyBox" hidden>
       <label class="q" for="upKey">Upload key (only needed once)</label>
       <input type="text" id="upKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxxx-xxxxx-xxxxx-xxxxx">
@@ -149,8 +150,21 @@ details summary{cursor:pointer;font-weight:600}
     <div class="note" id="evResult" hidden>Photo evidence page for Jade:<a class="evlink" id="evLink" target="_blank" rel="noopener"></a>
       <div class="row"><button type="button" id="evCopy">Copy link</button><button type="button" id="evShare">Share link</button></div></div>
     <button type="button" id="openZoho" style="width:100%;margin-top:8px">Open Zoho form with my answers</button>
+    <button type="button" id="copyFill" style="width:100%;margin-top:8px">Copy answers for Zoho</button>
+    <p class="note">Send and Open both copy your answers. In Zoho, run your <b>SB fill</b> bookmark and paste, and the Yes/No answers, tick boxes and text boxes fill in. It's the same bookmark as the equipment list.</p>
+    <details class="fillsetup">
+      <summary>Set up the SB fill bookmark (once per phone)</summary>
+      <ol>
+        <li>Tap <b>Copy bookmark code</b> below.</li>
+        <li>In Chrome, tap <b>⋮</b>, then the <b>☆</b> star to bookmark this page.</li>
+        <li>Tap <b>Edit</b> on the bar that pops up (or ⋮, Bookmarks, then long-press it and Edit).</li>
+        <li>Change the name to <b>SB fill</b>. Clear the URL box, paste the code and save. If you already have SB fill, just replace its URL.</li>
+        <li>To use it on the Zoho page, tap the address bar, type <b>SB fill</b> and tap the bookmark that comes up (the one with the star).</li>
+      </ol>
+      <button type="button" id="copyBm" style="width:100%">Copy bookmark code</button>
+    </details>
     <p class="note warn" id="noBase" hidden>Load the prefilled link from the email first (step 1), so this knows which form to open.</p>
-    <p class="note">Filled in by the link: <span id="viaLink">vehicle, email and the eight damage boxes</span>. Tick the rest in Zoho using this list. Long text has a copy button.</p>
+    <p class="note">Filled in by the link: <span id="viaLink">vehicle, email and the eight damage boxes</span>. SB fill does the rest. This list is there to check it against.</p>
     <ul class="tick" id="tickList"></ul>
     <div class="row" style="margin-top:12px">
       <button type="button" id="copyAll">Copy full report as text</button>
@@ -360,10 +374,24 @@ function renderTick(){
   ul.innerHTML = html;
   $('#noBase').hidden = !!state.base;
 }
+function fillPayload(){
+  // Fields the link can't fill, matched in Zoho by question text. Kept short for the phone's paste box.
+  const f = [];
+  FIELDS.forEach(x => {
+    if (x.param) return;
+    const v = state.v[x.id];
+    if (v === undefined || v === '') return;
+    f.push([SBEvidence.labelKey(x.label), v]);
+  });
+  return 'SB3' + JSON.stringify({f});
+}
+const copyFill = () => { try { navigator.clipboard.writeText(fillPayload()).catch(() => {}); } catch(_){} };
+$('#copyFill').onclick = () => { copy(fillPayload()); toast('Answers copied. In Zoho, run your SB fill bookmark and paste'); };
+$('#copyBm').onclick = () => copy(SBEvidence.BOOKMARKLET);
 $('#tickList').addEventListener('click', e => { const id = e.target.dataset.copy; if (id) copy(state.v[id] || ''); });
 $('#openZoho').onclick = () => {
   if (!state.base) { $('#noBase').hidden = false; $('#setup').scrollIntoView({behavior:'smooth'}); toast('Load the link from the email first'); return; }
-  persist(); window.open(zohoUrl(), '_blank', 'noopener');
+  copyFill(); persist(); window.open(zohoUrl(), '_blank', 'noopener'); toast('Answers copied. In Zoho, run SB fill and paste');
 };
 function reportText(){
   const out = [`Vehicle Condition Report Before Trip`, state.v.vehiclename || '', ''];
@@ -475,6 +503,7 @@ $('#evCopy').onclick = () => copy(state.evidenceUrl || '');
 $('#evShare').onclick = async () => { const u = state.evidenceUrl; if (!u) return; if (navigator.share) { try { await navigator.share({title:'Condition photos', url:u}); return; } catch(e){ if (e.name === 'AbortError') return; } } copy(u); };
 $('#sendBtn').onclick = async e => {
   const b = e.currentTarget;
+  copyFill();
   if (!state.base) { $('#noBase').hidden = false; $('#setup').scrollIntoView({behavior:'smooth'}); toast('Load the link from the email first'); return; }
   const n = (await photos.all()).length;
   if (n) {
@@ -487,7 +516,7 @@ $('#sendBtn').onclick = async e => {
   }
   persist();
   const w = window.open(zohoUrl(), '_blank');
-  if (!w) toast('Tap "Open Zoho form" below');
+  if (!w) toast('Tap "Open Zoho form" below'); else toast('Answers copied. In Zoho, run SB fill and paste');
 };
 showKeyBox(); showEvidence();
 
