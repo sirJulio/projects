@@ -40,7 +40,7 @@ h1{font-size:24px;letter-spacing:-.6px;margin:18px 0 4px}
 section.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
 section.card>h2{font-size:15px;margin:0 0 4px}
 p.sub{margin:0 0 12px;color:var(--muted);font-size:13px}
-input[type=url],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px}
+input[type=url],input[type=text],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px}
 textarea{min-height:84px;resize:vertical}
 input:focus,textarea:focus{outline:2px solid var(--dot);outline-offset:0;border-color:transparent}
 button,.btn{font:inherit;font-size:15px;font-weight:600;border-radius:10px;padding:11px 14px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);cursor:pointer;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px}
@@ -82,6 +82,8 @@ details.grp.short>summary .prog{color:var(--warn)}
 .chip.r{background:var(--warn);color:#fff}
 .chip.n{border:1px dashed var(--line-strong);color:var(--muted);font-weight:600}
 .item.faulty{box-shadow:inset 4px 0 0 var(--warn)}
+.fl{margin:12px 0 0}.fl h3{font-size:14px;margin:0 0 8px}.fl label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px;margin:0 0 6px;font-size:14px;background:var(--bg)}.fl input{width:20px;height:20px;flex:0 0 auto;margin:0;accent-color:var(--dot)}.fl label:has(input:checked){border-color:var(--ok);background:var(--ok-tint)}
+.fillsetup{margin-top:12px}.fillsetup ol{padding-left:20px;margin:8px 0;font-size:14px}.fillsetup li{margin:4px 0}
 .evlink{display:block;word-break:break-all;font-weight:600;color:var(--ink);margin:6px 0}
 .grp-actions button,.grp-actions .btn{min-height:36px;padding:6px 12px;font-size:13px}
 .item{display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid var(--line)}
@@ -145,9 +147,15 @@ nav.bar .wrap>*{flex:1}
     <div class="fph" data-pf="notes" style="padding:8px 0 0"><div class="photos"></div></div>
   </section>
 
+  <section class="card" id="finalCard">
+    <h2>Final checks (Zoho page 3)</h2>
+    <p class="sub">The two tick lists at the end of the Zoho form. Tick them here and Fill Zoho ticks them there.</p>
+    <div id="finalLists"></div>
+  </section>
+
   <section class="card" id="send">
     <h2>2. Send it to Share Bus</h2>
-    <p class="sub">Send puts your photos on a photo evidence page for Jade, then opens the real Zoho form in a new tab. Read your counts off the list below as you fill it in. This page stays as it is, so nothing is lost if Zoho reloads. Press Submit in Zoho when done.</p>
+    <p class="sub">Send puts your photos on a photo evidence page for Jade, copies your counts, then opens the real Zoho form in a new tab. In Zoho, run your SB fill bookmark and paste to fill it in. This page stays as it is, so nothing is lost if Zoho reloads. Press Submit in Zoho when done.</p>
     <div id="keyBox" hidden>
       <label class="q" for="upKey" style="display:block;font-weight:600;margin-bottom:6px">Upload key (only needed once)</label>
       <input type="text" id="upKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxxx-xxxxx-xxxxx-xxxxx" style="margin-bottom:8px">
@@ -157,6 +165,19 @@ nav.bar .wrap>*{flex:1}
     <div class="note" id="evResult" hidden>Photo evidence page for Jade:<a class="evlink" id="evLink" target="_blank" rel="noopener"></a>
       <div class="row"><button type="button" id="evCopy">Copy link</button><button type="button" id="evShare">Share link</button></div></div>
     <button type="button" id="openZoho" style="width:100%;margin-top:8px">Open Zoho equipment form</button>
+    <button type="button" id="copyFill" style="width:100%;margin-top:8px">Copy counts for Zoho</button>
+    <p class="note">In Zoho, once you're past page 1, run your <b>SB fill</b> bookmark and paste. Every Qty, Notes and page 3 tick box fills in. If page 3 comes up empty, run it again there.</p>
+    <details class="fillsetup">
+      <summary>Set up the SB fill bookmark (once per phone)</summary>
+      <ol>
+        <li>Tap <b>Copy bookmark code</b> below.</li>
+        <li>In Chrome, tap <b>⋮</b>, then the <b>☆</b> star to bookmark this page.</li>
+        <li>Tap <b>Edit</b> on the bar that pops up (or ⋮, Bookmarks, then long-press it and Edit).</li>
+        <li>Change the name to <b>SB fill</b>. Clear the URL box, paste the code and save.</li>
+        <li>To use it on the Zoho page, tap the address bar, type <b>SB fill</b> and tap the bookmark that comes up (the one with the star).</li>
+      </ol>
+      <button type="button" id="copyBm" style="width:100%">Copy bookmark code</button>
+    </details>
     <p class="note warn" id="noBase" hidden>Load the Step 2 link from the email first (step 1), so this opens the form for this bus.</p>
     <div class="row" style="margin-top:8px">
       <button type="button" id="copyShort">Copy short items list</button>
@@ -179,20 +200,22 @@ nav.bar .wrap>*{flex:1}
 <script src="../shared/sharebus-evidence.js"></script>
 <script>
 'use strict';
-/* Items and expected quantities from the Susie Equipment and Consumables List, 6 Nov 2026. */
-const GROUPS = [["Kitchen 01 Box", [["Kitchen 01 Box (Storage Box)", 1], ["Chef Knife", 2], ["Peeler", 1], ["Scissors", 2], ["Grater", 1], ["Wooden Spoons", 2], ["BBQ Tool Kit", 1], ["Can Opener", 1], ["Spatula", 1], ["Chopping Board", 3], ["Medium Saucepan", 1], ["Large Saucepan", 1], ["Serving Spoon", 2], ["Spaghetti Spoon", 1], ["Flipper", 3], ["Masher", 1], ["Tongs", 1], ["Universal Lid", 1], ["Frying Pan 28", 1], ["Frying Pan 30", 1]]], ["Kitchen 02 Box", [["Kitchen 02 Box (Storage Box)", 1], ["Serving Bowl", 1], ["Multi Cooker", 1], ["Cups", 14], ["Plates", 14], ["Bowls", 14], ["Spoons", 16], ["Forks", 16], ["Steak Knives", 12], ["Butter Knives", 4], ["Container for Cutlery", 1]]], ["Kitchen 03 Box", [["Kitchen 03 Box (Storage Box)", 1], ["Storage Containers", 6], ["Colander", 1], ["Alfoil", 1], ["Pepper", 1], ["Salt", 1], ["Olive Oil", 1]]], ["Breakfast Box", [["Breakfast Box (Storage Box)", 1], ["Butane Stove", 1], ["Moka Coffee Pot", 1], ["Butane Cans", 6]]], ["Games Box", [["Games Box (Storage Box)", 1], ["Hammock", 1], ["Snorkel and Mask", 6], ["Uno Cards", 1], ["Playing Cards", 2], ["Frisbee", 1], ["Soccer Ball", 1], ["Beach Ball", 1], ["Small Football", 1], ["Ball Pump", 1], ["Inflatable Needles Kit", 2]]], ["Cleaning Box", [["Cleaning Box (Storage Box)", 1], ["Tea Towels", 10], ["Dustpan and Brush", 2], ["Spray and Wipe", 1], ["Bug Repellent", 1], ["Toilet Paper", 10], ["Lighter", 3], ["Rubbish Bags", 10], ["Washing Powder for Clothes (500g)", 1], ["Sponges", 6], ["Dishwashing Liquid", 1], ["Paper Towel", 1], ["Clothes Pegs", 1]]], ["Sleep Box", [["Sleep Box (Storage Box)", 1], ["Self Inflating Pillows", 14]]], ["Electrical Box", [["Electrical Box (Storage Box)", 1], ["Portable Lanterns", 4], ["Handheld Lights", 2], ["Power Board", 1], ["Extension Cord", 1], ["Rope for Clothes", 1], ["Water Tank Tap (Already on the Tank)", 4], ["Cloth Tape", 1], ["Cable Ties", 10]]], ["Mechanical Box", [["Mechanical Box (Storage Box)", 1], ["Tool Kit", 1], ["Saw", 1], ["Tool to Remove Tyre", 1], ["Bottle Jack", 1], ["Jumper Leads", 1], ["Wheel Clamp", 1]]], ["Tent Accessory Box", [["Tent Accessory Box (Storage Box)", 1], ["Bag", 1], ["Tent Pegs", 50], ["Rubber Mallets", 3], ["Red Caps", 5], ["Yellow Caps", 5], ["Trailer Blocks", 2]]], ["Equipment Inside Trailer", [["4 Person Canvas Tents", 4], ["Extending Tent Poles", 6], ["Self Inflating Mattresses", 12], ["85L Dometic Esky", 1], ["Grill Plate 1", 1], ["48L Storage Box (Empty for Food)", 1], ["Folding Tables", 2], ["Folding Benches", 4], ["Bus Spare Tyre", 1], ["Trailer Spare Tyre", 1], ["Gas Stove and Metal Box", 1], ["Broom", 1], ["Camping Shovel", 1], ["Dishwashing Bucket", 2], ["Water Tanks", 4]]], ["Equipment Outside Trailer", [["20L Diesel Tanks", 2], ["Gas Bottles", 2], ["Padlocks", 5]]], ["Equipment Inside Bus", [["First Aid Kit", 2], ["Power Inverter", 1], ["Power Board", 1], ["Aux Cord", 1], ["Micro USB Cable", 1], ["USB C Cable", 1], ["Phone Holder", 1], ["Sunscreen", 2]]], ["Folders", [["Trip Information Folder (Blue Folder)", 1], ["Folder With Credit Card", 1]]]];
+/* Boxes, items and expected quantities, matching the Zoho Step 2 form one-for-one (read from the live form, 1 Dec 2026).
+   Each item: [name, expected, Zoho grid field, Zoho row]. Zoho input ids are <grid>_row<row>_column1 (Qty) / _column2 (Notes). */
+const GROUPS = [["Kitchen 01 Box", [["Kitchen 01 box", 1, "MatrixChoice", 1], ["Chef knife", 2, "MatrixChoice", 2], ["Peeler", 1, "MatrixChoice", 3], ["Scissors", 2, "MatrixChoice", 4], ["Grater", 1, "MatrixChoice", 5], ["Wooden spoons", 2, "MatrixChoice", 6], ["BBQ tool kit", 1, "MatrixChoice", 7], ["Can opener", 1, "MatrixChoice", 8], ["Spatula", 1, "MatrixChoice", 9], ["Chopping board", 3, "MatrixChoice", 10], ["Medium saucepan", 1, "MatrixChoice", 11], ["Large saucepan", 1, "MatrixChoice", 12], ["Serving spoon", 2, "MatrixChoice", 13], ["Spaghetti spoon", 1, "MatrixChoice", 14], ["Flipper", 3, "MatrixChoice", 15], ["Masher", 1, "MatrixChoice", 16], ["Tongs", 1, "MatrixChoice", 17], ["Universal lid", 1, "MatrixChoice", 18], ["Frying pan 28", 1, "MatrixChoice", 19], ["Frying pan 30", 1, "MatrixChoice", 20]]], ["Kitchen 02 Box", [["Kitchen 02 box", 1, "MatrixChoice1", 1], ["Large serving bowl", 1, "MatrixChoice1", 2], ["Large multi cooker", 1, "MatrixChoice1", 3], ["Cups", 14, "MatrixChoice1", 4], ["Plates", 14, "MatrixChoice1", 5], ["Bowls", 14, "MatrixChoice1", 6], ["Spoons", 16, "MatrixChoice1", 7], ["Forks", 16, "MatrixChoice1", 8], ["Steak knife", 12, "MatrixChoice1", 9], ["Butter knife", 4, "MatrixChoice1", 10], ["Container for cutlery", 1, "MatrixChoice1", 11]]], ["Kitchen 03 Box", [["Kitchen 03 box", 1, "MatrixChoice2", 1], ["Food storage containers", 6, "MatrixChoice2", 2], ["Colander", 1, "MatrixChoice2", 3], ["Alfoil", 1, "MatrixChoice2", 4], ["Pepper", 1, "MatrixChoice2", 5], ["Salt", 1, "MatrixChoice2", 6], ["Olive oil", 1, "MatrixChoice2", 7], ["Canola spray oil", 1, "MatrixChoice2", 8]]], ["Breakfast Box", [["Breakfast box", 1, "MatrixChoice3", 1], ["Butane gas stove", 1, "MatrixChoice3", 2], ["Moka coffee maker", 1, "MatrixChoice3", 3], ["Butane cans", 6, "MatrixChoice3", 4]]], ["Games Box", [["Games box", 1, "MatrixChoice4", 1], ["Hammock", 1, "MatrixChoice4", 2], ["Snorkel and mask set", 6, "MatrixChoice4", 3], ["Uno cards", 1, "MatrixChoice4", 4], ["Playing cards", 2, "MatrixChoice4", 5], ["Frisbee", 1, "MatrixChoice4", 6], ["Soccer ball", 1, "MatrixChoice4", 7], ["Beach ball", 1, "MatrixChoice4", 8], ["Ball pump", 1, "MatrixChoice4", 9], ["Inflatable needles (pump + inflators kit)", 2, "MatrixChoice4", 10], ["Small football", 1, "MatrixChoice4", 11]]], ["Cleaning Box", [["Cleaning box", 1, "MatrixChoice5", 1], ["Tea towels", 10, "MatrixChoice5", 2], ["Dustpan and brush", 2, "MatrixChoice5", 3], ["Spray and wipe", 1, "MatrixChoice5", 4], ["Bug repellant", 1, "MatrixChoice5", 5], ["Toilet paper", 10, "MatrixChoice5", 6], ["Lighter", 3, "MatrixChoice5", 7], ["Rubbish bags", 10, "MatrixChoice5", 8], ["Washing powder for clothes (500g)", 1, "MatrixChoice5", 9], ["Sponges", 6, "MatrixChoice5", 10], ["Dishwashing liquid", 1, "MatrixChoice5", 11], ["Paper towel", 1, "MatrixChoice5", 12], ["Metal pegs", 1, "MatrixChoice5", 13]]], ["Sleep Box", [["Sleep box", 1, "MatrixChoice7", 1], ["Self inflating pillows", 14, "MatrixChoice7", 2]]], ["Electrical Box", [["Electrical box", 1, "MatrixChoice8", 1], ["Portable lanterns", 4, "MatrixChoice8", 2], ["Handheld lights (torches)", 2, "MatrixChoice8", 3], ["Power board", 1, "MatrixChoice8", 4], ["Extension cord", 1, "MatrixChoice8", 5], ["Rope for clothes line", 1, "MatrixChoice8", 6], ["Water tank tap (already on the tank)", 4, "MatrixChoice8", 7], ["Cloth tape", 1, "MatrixChoice8", 8], ["Cable ties", 10, "MatrixChoice8", 9]]], ["Mechanical Box", [["Mechanical box", 1, "MatrixChoice9", 1], ["Hammer (in tool bag)", 1, "MatrixChoice9", 2], ["Long nose pliers (in tool bag)", 1, "MatrixChoice9", 3], ["Diagonal cutters (in tool bag)", 1, "MatrixChoice9", 4], ["Groove joint pliers (in tool bag)", 1, "MatrixChoice9", 5], ["Adjustable wrench (in tool bag)", 1, "MatrixChoice9", 6], ["Aluminum utility knife (in tool bag)", 1, "MatrixChoice9", 7], ["Magnetic bits holder (in tool bag)", 1, "MatrixChoice9", 8], ["20 pce bits (in tool bag)", 1, "MatrixChoice9", 9], ["9pce hex keys (in tool bag)", 1, "MatrixChoice9", 10], ["5pce combination spanners (in tool bag)", 1, "MatrixChoice9", 11], ["Saw", 1, "MatrixChoice9", 12], ["Tool to remove tyre", 1, "MatrixChoice9", 13], ["Bottle jack", 1, "MatrixChoice9", 14], ["Jumper leads", 1, "MatrixChoice9", 15], ["Wheel clamp", 1, "MatrixChoice9", 16]]], ["Tent Accessory Box", [["Tent accessory box", 1, "MatrixChoice10", 1], ["Bag", 1, "MatrixChoice10", 2], ["Tent pegs", 50, "MatrixChoice10", 3], ["Heavy hammers", 3, "MatrixChoice10", 4], ["Red cap", 5, "MatrixChoice10", 5], ["Yellow cap", 5, "MatrixChoice10", 6], ["Black blocks for trailer", 2, "MatrixChoice10", 7]]], ["Extra equipment inside trailer", [["4 person canvas tents", 4, "MatrixChoice11", 1], ["Extending tent poles", 6, "MatrixChoice11", 2], ["Self inflating mattresses", 12, "MatrixChoice11", 3], ["85L Dometic esky", 1, "MatrixChoice11", 4], ["Grill plate", 1, "MatrixChoice11", 5], ["48L storage box (empty for food)", 1, "MatrixChoice11", 6], ["Folding tables 183cm", 2, "MatrixChoice11", 7], ["Benches 183cm", 4, "MatrixChoice11", 8], ["Bus spare tyre", 1, "MatrixChoice11", 9], ["Trailer spare tyre", 1, "MatrixChoice11", 10], ["Gas stove with metal box", 1, "MatrixChoice11", 11], ["Broom", 1, "MatrixChoice11", 12], ["Camping shovel", 1, "MatrixChoice11", 13], ["Collapsible dishwashing bucket", 2, "MatrixChoice11", 14], ["Water tank", 4, "MatrixChoice11", 15], ["Tarps", 4, "MatrixChoice11", 16]]], ["Extra Equipment Outside the Trailer", [["20L diesel tanks (yellow)", 2, "MatrixChoice12", 1], ["Gas bottles", 2, "MatrixChoice12", 2], ["Spare keys (in spare key box under trailer)", 1, "MatrixChoice12", 3], ["Padlocks (1 on each door)", 4, "MatrixChoice12", 4]]], ["Extra Equipment Inside the Bus", [["First aid kid", 2, "MatrixChoice13", 1], ["Power inverter", 1, "MatrixChoice13", 2], ["Power board", 1, "MatrixChoice13", 3], ["Aux cord", 1, "MatrixChoice13", 4], ["Usb c cable", 1, "MatrixChoice13", 5], ["Micro usb cable", 1, "MatrixChoice13", 6], ["Sunscreen", 2, "MatrixChoice13", 7], ["Phone holder", 1, "MatrixChoice13", 8], ["Folder with credit card", 1, "MatrixChoice13", 9], ["Trip information folder", 1, "MatrixChoice13", 10]]]];
+/* Page 3 tick lists: [Zoho field, heading, choices] */
+const FINAL = [["Checkbox", "Please prepare last equipment preperation and checks", ["All equipment is clean", "All missing or damaged items have been replaced", "All equipment and consumables are in the correct box", "The inverter is working", "The rechargeable lanterns have been charged", "The esky has been cleaned with soap and water and left open to dry", "All liquid container lids are sealed correctly (fuel, water, oil, coolant)", "Original key set is in good condition", "Spare key set is in good condition and placed in the security box under the trailer"]], ["Checkbox1", "Please check trip information folder is complete", ["All pages general guidebook is present", "Itinerary for next trip is present, correct itinerary, complete", "Fresh equipment stocktake is printed (youll receive copy to print after completing this form)", "Fresh condition report is printed (youll receive copy to print after completing condition form))", "You have handover notes to use as reference for handover", "If using; role cards are printed", "Handover sign off is printed", "If using: enter to win travel voucher"]]];
+/* The list this page used before 1 Dec 2026 (from the 6 Nov PDF), only for carrying old counts over. */
+const OLD_GROUPS = [["Kitchen 01 Box", ["Kitchen 01 Box (Storage Box)", "Chef Knife", "Peeler", "Scissors", "Grater", "Wooden Spoons", "BBQ Tool Kit", "Can Opener", "Spatula", "Chopping Board", "Medium Saucepan", "Large Saucepan", "Serving Spoon", "Spaghetti Spoon", "Flipper", "Masher", "Tongs", "Universal Lid", "Frying Pan 28", "Frying Pan 30"]], ["Kitchen 02 Box", ["Kitchen 02 Box (Storage Box)", "Serving Bowl", "Multi Cooker", "Cups", "Plates", "Bowls", "Spoons", "Forks", "Steak Knives", "Butter Knives", "Container for Cutlery"]], ["Kitchen 03 Box", ["Kitchen 03 Box (Storage Box)", "Storage Containers", "Colander", "Alfoil", "Pepper", "Salt", "Olive Oil"]], ["Breakfast Box", ["Breakfast Box (Storage Box)", "Butane Stove", "Moka Coffee Pot", "Butane Cans"]], ["Games Box", ["Games Box (Storage Box)", "Hammock", "Snorkel and Mask", "Uno Cards", "Playing Cards", "Frisbee", "Soccer Ball", "Beach Ball", "Small Football", "Ball Pump", "Inflatable Needles Kit"]], ["Cleaning Box", ["Cleaning Box (Storage Box)", "Tea Towels", "Dustpan and Brush", "Spray and Wipe", "Bug Repellent", "Toilet Paper", "Lighter", "Rubbish Bags", "Washing Powder for Clothes (500g)", "Sponges", "Dishwashing Liquid", "Paper Towel", "Clothes Pegs"]], ["Sleep Box", ["Sleep Box (Storage Box)", "Self Inflating Pillows"]], ["Electrical Box", ["Electrical Box (Storage Box)", "Portable Lanterns", "Handheld Lights", "Power Board", "Extension Cord", "Rope for Clothes", "Water Tank Tap (Already on the Tank)", "Cloth Tape", "Cable Ties"]], ["Mechanical Box", ["Mechanical Box (Storage Box)", "Tool Kit", "Saw", "Tool to Remove Tyre", "Bottle Jack", "Jumper Leads", "Wheel Clamp"]], ["Tent Accessory Box", ["Tent Accessory Box (Storage Box)", "Bag", "Tent Pegs", "Rubber Mallets", "Red Caps", "Yellow Caps", "Trailer Blocks"]], ["Equipment Inside Trailer", ["4 Person Canvas Tents", "Extending Tent Poles", "Self Inflating Mattresses", "85L Dometic Esky", "Grill Plate 1", "48L Storage Box (Empty for Food)", "Folding Tables", "Folding Benches", "Bus Spare Tyre", "Trailer Spare Tyre", "Gas Stove and Metal Box", "Broom", "Camping Shovel", "Dishwashing Bucket", "Water Tanks"]], ["Equipment Outside Trailer", ["20L Diesel Tanks", "Gas Bottles", "Padlocks"]], ["Equipment Inside Bus", ["First Aid Kit", "Power Inverter", "Power Board", "Aux Cord", "Micro USB Cable", "USB C Cable", "Phone Holder", "Sunscreen"]], ["Folders", ["Trip Information Folder (Blue Folder)", "Folder With Credit Card"]]];
 const KEY = 'sharebus-step2-v1';
 /* Items that need a "does it work" check */
-const TESTABLE = new Set(['Can Opener','Multi Cooker','Moka Coffee Pot','Butane Stove','Butane Cans','Ball Pump','Inflatable Needles Kit',
-  'Spray and Wipe','Lighter','Self Inflating Pillows','Portable Lanterns','Handheld Lights','Power Board','Extension Cord',
-  'Water Tank Tap (Already on the Tank)','Bottle Jack','Jumper Leads','Wheel Clamp','Tool to Remove Tyre','Self Inflating Mattresses','85L Dometic Esky',
-  'Gas Stove and Metal Box','Water Tanks','20L Diesel Tanks','Gas Bottles','Padlocks','Power Inverter','Aux Cord','Micro USB Cable',
-  'USB C Cable','Phone Holder','Soccer Ball','Beach Ball','Small Football']);
+const TEST_RE = /lantern|handheld light|power board|extension cord|inverter|usb|aux cord|phone holder|butane|gas stove|gas bottle|multi cooker|moka|can opener|spray and wipe|esky|mattress|pillow|ball pump|inflatable needle|soccer ball|beach ball|football|bottle jack|jumper lead|wheel clamp|remove tyre|padlock|water tank|diesel tank|lighter/i;
+const isTest = n => TEST_RE.test(n);
 const WK = {'' : 'Test: not checked', ok: '\u2713 Works', bad: '\u2717 Faulty'};
 /* Test result for one item. Items expected more than once get a "working" counter; single items a Works/Faulty toggle. */
 function testInfo(k){
   const [gi, ii] = k.split('|').map(Number); const [n, exp] = GROUPS[gi][1][ii];
-  if (!TESTABLE.has(n)) return {st:''};
+  if (!isTest(n)) return {st:''};
   if (exp > 1) {
     const present = state.c[k] !== undefined ? state.c[k] : exp;
     let wn = (state.wn || {})[k];
@@ -214,6 +237,29 @@ const id = (g, i) => g + '|' + i;
 
 let state = {c:{}, notes:'', link:'', vehicle:'', loadedAt:'', open:{}};
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.c) state = Object.assign(state, s); } catch(e){}
+/* Carry counts entered on the old list (before 1 Dec 2026) over to the Zoho-matched list */
+const norm = t => t.toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w && !['and','for','the','of','box','with','already','on','in'].includes(w)).map(w => w.replace(/s$/, ''));
+const OLD_TO_NEW_GROUP = [0,1,2,3,4,5,6,7,8,9,10,11,12,12];
+function migrate(){
+  if (state.ver === 2) return;
+  const hasOld = Object.keys(state.c || {}).length || Object.keys(state.w || {}).length || Object.keys(state.wn || {}).length || Object.keys(state.bn || {}).length;
+  if (hasOld) {
+    const map = {};
+    OLD_GROUPS.forEach(([g, names], ogi) => names.forEach((n, oii) => {
+      const ngi = OLD_TO_NEW_GROUP[ogi], a = norm(n); let best = -1, score = 0;
+      GROUPS[ngi][1].forEach(([nn], nii) => { const b = norm(nn); const common = a.filter(w => b.includes(w)).length; const sc = common / Math.max(a.length, b.length); if (sc > score) { score = sc; best = nii; } });
+      if (score >= 0.5) map[ogi + '|' + oii] = ngi + '|' + best;
+    }));
+    const remap = o => { const r = {}; Object.keys(o || {}).forEach(k => { if (map[k] && r[map[k]] === undefined) r[map[k]] = o[k]; }); return r; };
+    const bn = {}; Object.keys(state.bn || {}).forEach(g => { const ng = OLD_TO_NEW_GROUP[g]; if (state.bn[g]) bn[ng] = bn[ng] ? bn[ng] + '\n' + state.bn[g] : state.bn[g]; });
+    state.oldBackup = {c: state.c, w: state.w, wn: state.wn, bn: state.bn};
+    state.c = remap(state.c); state.w = remap(state.w); state.wn = remap(state.wn); state.bn = bn; state.open = {};
+    state.migrated = true;
+  }
+  state.ver = 2;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+}
+migrate();
 const savedEl = $('#saved');
 function persist(){
   try { localStorage.setItem(KEY, JSON.stringify(state)); savedEl.classList.remove('off'); savedEl.querySelector('span').textContent = 'Saved'; }
@@ -231,10 +277,10 @@ function renderGroups(){
       <div class="fph" data-pf="g${gi}"><div class="photos"></div></div>`;
     items.forEach(([name, exp], ii) => {
       const k = id(gi, ii), v = state.c[k];
-      h += `<div class="item" data-k="${k}"><div class="nm">${esc(name)}<small>expected ${exp}</small>${TESTABLE.has(name) ? (exp > 1 ? `<div class="chips"></div>` : `<button type="button" class="wk" data-w="${k}">${WK['']}</button>`) : ''}</div>
-        <div class="steps">${TESTABLE.has(name) && exp > 1 ? '<span class="lab">present</span>' : ''}<div class="step"><button type="button" data-d="-1" aria-label="One less">−</button>
+      h += `<div class="item" data-k="${k}"><div class="nm">${esc(name)}<small>expected ${exp}</small>${isTest(name) ? (exp > 1 ? `<div class="chips"></div>` : `<button type="button" class="wk" data-w="${k}">${WK['']}</button>`) : ''}</div>
+        <div class="steps">${isTest(name) && exp > 1 ? '<span class="lab">present</span>' : ''}<div class="step"><button type="button" data-d="-1" aria-label="One less">−</button>
         <input type="number" inputmode="numeric" min="0" data-k="${k}" value="${v === undefined ? '' : v}" aria-label="${esc(name)} count">
-        <button type="button" data-d="1" aria-label="One more">+</button></div>${TESTABLE.has(name) && exp > 1 ? `<span class="lab">working</span><div class="step wstep"><button type="button" data-wd="-1" aria-label="One less working">−</button>
+        <button type="button" data-d="1" aria-label="One more">+</button></div>${isTest(name) && exp > 1 ? `<span class="lab">working</span><div class="step wstep"><button type="button" data-wd="-1" aria-label="One less working">−</button>
         <input type="number" inputmode="numeric" min="0" data-wn="${k}" value="${(state.wn || {})[k] === undefined ? '' : state.wn[k]}" aria-label="${esc(name)} working">
         <button type="button" data-wd="1" aria-label="One more working">+</button></div>` : ''}</div></div>`;
     });
@@ -332,7 +378,7 @@ if (qp.get('link')) { history.replaceState(null, '', location.pathname); setTime
 /* export */
 function rows(){
   const out = [];
-  GROUPS.forEach(([g, items], gi) => items.forEach(([n, exp], ii) => out.push({g, n, exp, v: state.c[id(gi, ii)], w: testInfo(id(gi, ii)).st, ti: testInfo(id(gi, ii)), t: TESTABLE.has(n)})));
+  GROUPS.forEach(([g, items], gi) => items.forEach(([n, exp], ii) => out.push({g, n, exp, v: state.c[id(gi, ii)], w: testInfo(id(gi, ii)).st, ti: testInfo(id(gi, ii)), t: isTest(n)})));
   return out;
 }
 function renderTick(){
@@ -361,7 +407,7 @@ $('#jumpSend').onclick = () => $('#send').scrollIntoView({behavior:'smooth'});
 $('#clearBtn').onclick = e => {
   const b = e.currentTarget;
   if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Tap again to clear'; setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Clear everything'; }, 4000); return; }
-  state = {c:{}, notes:'', link:'', vehicle:'', loadedAt:'', open:{}}; persist(); $('#notes').value = ''; renderGroups(); renderLoaded(); renderTick();
+  state = {c:{}, notes:'', link:'', vehicle:'', loadedAt:'', open:{}, ver:2}; persist(); renderFinal(); $('#notes').value = ''; renderGroups(); renderLoaded(); renderTick();
   b.classList.remove('armed'); b.textContent = 'Clear everything'; toast('Cleared'); window.scrollTo(0, 0);
 };
 async function copy(t){ try { await navigator.clipboard.writeText(t); toast('Copied'); } catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copied'); } catch(_){ toast('Copy failed'); } ta.remove(); } }
@@ -422,6 +468,7 @@ async function buildEvidence(list){
 }
 $('#sendBtn').onclick = async e => {
   const b = e.currentTarget;
+  try { navigator.clipboard.writeText(fillPayload()).catch(() => {}); } catch(_){}
   if (!state.link) { $('#noBase').hidden = false; $('#setup').scrollIntoView({behavior:'smooth'}); toast('Load the Step 2 link first'); return; }
   const list = await photos.all();
   if (list.length || boxNotesText() || faultyText()) {
@@ -434,9 +481,43 @@ $('#sendBtn').onclick = async e => {
   }
   persist();
   const w = window.open(state.link, '_blank');
-  if (!w) toast('Tap "Open Zoho equipment form" below');
+  if (!w) toast('Tap "Open Zoho equipment form" below'); else toast('Counts copied. In Zoho, run SB fill and paste');
 };
 showKeyBox(); showEvidence();
+
+/* ---------- page 3 tick lists ---------- */
+function renderFinal(){
+  state.fc = state.fc || {};
+  $('#finalLists').innerHTML = FINAL.map(([f, head, opts]) => `<div class="fl"><h3>${esc(head)}</h3>` + opts.map((o, i) =>
+    `<label><input type="checkbox" data-fc="${f}" data-i="${i}" ${(state.fc[f] || []).includes(o) ? 'checked' : ''}><span>${esc(o.replace(/youll/g, 'you’ll').replace(/\)\)$/, ')'))}</span></label>`).join('') + '</div>').join('');
+}
+$('#finalLists').addEventListener('change', e => {
+  const f = e.target.dataset.fc; if (!f) return;
+  const opts = FINAL.find(x => x[0] === f)[2], o = opts[Number(e.target.dataset.i)];
+  state.fc = state.fc || {}; const cur = new Set(state.fc[f] || []);
+  e.target.checked ? cur.add(o) : cur.delete(o); state.fc[f] = opts.filter(x => cur.has(x)); persist();
+});
+
+/* ---------- Fill Zoho: counts copied here, pasted into the bookmark on the Zoho page ---------- */
+function fillPayload(){
+  const m = {};
+  GROUPS.forEach(([g, items], gi) => items.forEach(([n, exp, grid, row], ii) => {
+    const k = id(gi, ii), v = state.c[k], t = testInfo(k), notes = [];
+    if (v !== undefined) m[`${grid}_row${row}_column1`] = String(v);
+    if (t.multi && t.st) notes.push(`${t.working} work` + (t.broken ? `, ${t.broken} broken` : ''));
+    else if (t.st === 'bad') notes.push('Faulty');
+    if (v !== undefined && v < exp) notes.push(`${exp - v} short`);
+    if (ii === 0 && boxNote(g)) notes.push('Box note: ' + boxNote(g));
+    if (notes.length) m[`${grid}_row${row}_column2`] = notes.join('. ');
+  }));
+  const cb = []; FINAL.forEach(([f]) => (state.fc && state.fc[f] || []).forEach(o => cb.push([f, o])));
+  return 'SHAREBUS-FILL ' + JSON.stringify({v:1, m, cb});
+}
+const BOOKMARKLET = "javascript:(function(){var t=prompt('Paste the counts from your Share Bus equipment page');if(!t)return;var d;try{d=JSON.parse(t.slice(t.indexOf('{')))}catch(e){alert('That paste did not work. Tap Copy counts for Zoho on your equipment page, then try again.');return}var n=0,miss=0,set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;for(var k in d.m){var el=document.getElementById(k);if(!el){miss++;continue}set.call(el,d.m[k]);['input','keyup','change','blur'].forEach(function(x){el.dispatchEvent(new Event(x,{bubbles:true}))});n++}(d.cb||[]).forEach(function(c){var els=document.getElementsByName(c[0]);for(var i=0;i<els.length;i++){if(els[i].value===c[1]&&!els[i].checked){els[i].click();n++}}});alert('Filled '+n+' boxes'+(miss?'. '+miss+' were not found on this page':'')+'. Check it over before you submit.')})();";
+$('#copyFill').onclick = () => { copy(fillPayload()); toast('Counts copied. In Zoho, run your SB fill bookmark and paste'); };
+$('#copyBm').onclick = () => copy(BOOKMARKLET);
+renderFinal();
+if (state.migrated) { state.migrated = false; persist(); setTimeout(() => toast('Your list now matches the Zoho form. Earlier counts were carried over'), 600); }
 
 renderGroups(); renderLoaded(); renderTick();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
