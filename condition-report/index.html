@@ -214,12 +214,15 @@ const SECTIONS = [
     {id:'windscreen', type:'yn', short:'Windscreen damage', label:'Is there any damage on the windscreen?'},
     {id:'gas_stove', type:'yn', short:'Gas stove working', label:'Is the gas stove working?', help:'Light both burners to check. Close the gas bottle valve and burners valve.'},
     {id:'tents', type:'yn', short:'Tents good and clean', label:'Are the tents in good condition and clean?'},
-    {id:'mattresses', type:'yn', short:'Mattresses good and clean', label:'Are the mattresses in good condition and clean?', help:'Squeeze all the air out, close the valve and leave them a few hours. If one inflates by itself it has a hole or a faulty valve and must be replaced.'},
+    {id:'mattresses', type:'yn', short:'Mattresses good and clean', label:'Are mattresses in good condition and clean?', help:'Squeeze all the air out, close the valve and leave them a few hours. If one inflates by itself it has a hole or a faulty valve and must be replaced.'},
   ]},
   {title:'Mechanical checks', fields:[
-    {id:'mechanical', type:'checks', short:'Mechanical checks', label:'Mechanical checks', options:[
+    {id:'mechanical', type:'checks', short:'Mechanical checks', label:'Mechanical Check', options:[
       'Oil levels are good','Coolant levels are good','All lights and indicators on the bus are working',
       'All lights and indicators on the trailer are working','The bus has been serviced in the last 10,000 kms']},
+  ]},
+  {title:'WD-40', fields:[
+    {id:'wd40', type:'checks', short:'WD-40 done', label:'Please use WD-40 on the following and tick when complete.', options:['Locks of trailer','Locks of bus','Esky slider']},
   ]},
   {title:'Other issues', fields:[
     {id:'other_issues', type:'long', short:'Other issues', label:'Are there any other issues with the bus and trailer?'},
