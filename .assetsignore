@@ -3,6 +3,7 @@ wrangler.jsonc
 .assetsignore
 .git
 worker.js
+planit-files.js
 node_modules
 .wrangler
 package*.json

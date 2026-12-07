@@ -1,16 +1,20 @@
 {
   "name": "projects",
   "compatibility_date": "2026-11-13",
-  // worker.js only handles /api/* and /evidence/* (Share Bus photo evidence pages in R2).
-  // Every other path is served straight from the static files.
-  "main": "worker.js",
+  // Static files are served first. Anything else goes to planit-files.js, which handles
+  // /planit/ (file list), /planit/files/*, /planit/mockup/* and /api/planit-files/*,
+  // then hands the rest to worker.js (/api/evidence/* and /evidence/*, Share Bus).
+  "main": "planit-files.js",
   "assets": {
     "directory": "./",
     "binding": "ASSETS"
   },
   "r2_buckets": [
-    { "binding": "EVIDENCE", "bucket_name": "sharebus-evidence" }
+    { "binding": "EVIDENCE", "bucket_name": "sharebus-evidence" },
+    { "binding": "PLANIT", "bucket_name": "planit-files" }
   ],
+  // Also needs two secrets, set in Cloudflare and not in this repo:
+  // PLANIT_PASS_SHA256 (passcode for /planit/) and PLANIT_UPLOAD_SHA256 (upload key).
   "vars": {
     // SHA-256 of the upload key the Share Bus pages send. The key itself is not in this repo.
     "UPLOAD_KEY_SHA256": "c364382856b8bee368854447a5755fc8881e9bd8289689891717def01ba0605c"
