@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f4f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121512" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Pickup Handover | Share Bus</title>
+<style>
+:root{
+  --bg:#f4f5f1;--paper:#fff;--ink:#20231f;--muted:#5f685c;--faint:#848c81;--line:#e3e6de;--line-strong:#cfd5c6;
+  --accent:#f7ca79;--accent-ink:#34260e;--tint:#fff0d3;--dot:#946010;--warn:#b5471b;--warn-tint:#fbeee7;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#121512;--paper:#1a1e1a;--ink:#eef1ea;--muted:#a6aea2;--faint:#7d857a;--line:#2a302a;--line-strong:#3a423a;
+  --accent:#f7ca79;--accent-ink:#34260e;--tint:#392c17;--dot:#f7ca79;--warn:#f08a5d;--warn-tint:#2e1f18}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px}
+.brand{font-weight:800;letter-spacing:-.3px;font-size:16px;line-height:1.1}
+.brand small{display:block;font:500 11px ui-monospace,Menlo,monospace;color:var(--faint);letter-spacing:.6px;text-transform:uppercase}
+.saved{font:500 12px ui-monospace,Menlo,monospace;color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.saved i{width:8px;height:8px;border-radius:50%;background:var(--dot)}
+.saved.off i{background:var(--warn)}
+h1{font-size:24px;letter-spacing:-.6px;margin:20px 0 4px}
+.lede{color:var(--muted);margin:0 0 8px;font-size:14px}
+section.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+section.card>h2{font-size:15px;margin:0 0 4px;letter-spacing:-.2px}
+section.card>p.sub{margin:0 0 12px;color:var(--muted);font-size:13px}
+.field{margin:14px 0 0}
+.field:first-of-type{margin-top:6px}
+label.q,.q{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.help{color:var(--faint);font-size:13px;margin:6px 0 0}
+textarea,input[type=text],input[type=email],input[type=url]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--dot);outline-offset:0;border-color:transparent}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.yn label,.checks label{display:flex;align-items:center;gap:10px;border:1px solid var(--line-strong);border-radius:10px;padding:11px 12px;cursor:pointer;background:var(--bg);font-size:15px;min-height:46px}
+.yn input,.checks input{width:20px;height:20px;accent-color:var(--dot);flex:0 0 auto;margin:0}
+.yn label:has(input:checked),.checks label:has(input:checked){border-color:var(--dot);background:var(--tint)}
+.checks{display:grid;gap:8px}
+button,.btn{font:inherit;font-size:15px;font-weight:600;border-radius:10px;padding:11px 14px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);cursor:pointer;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px}
+button.primary,.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.danger{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+button.danger.armed{background:var(--warn);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.note{font-size:13px;color:var(--muted);background:var(--tint);border-radius:10px;padding:10px 12px;margin:10px 0 0}
+.note.warn{background:var(--warn-tint);color:var(--ink)}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.photos figure{margin:0;position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--bg)}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.photos figcaption{position:absolute;left:0;right:0;bottom:0;font-size:10px;padding:2px 5px;background:#000a;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photos button{position:absolute;top:4px;right:4px;min-height:0;width:26px;height:26px;padding:0;border-radius:50%;background:#000a;color:#fff;border:0;font-size:14px}
+.photobtn{position:relative;overflow:hidden}
+.fph{margin-top:8px}
+.fph .photobtn{min-height:38px;padding:6px 12px;font-size:14px;font-weight:600}
+.fph .photos{grid-template-columns:repeat(4,1fr);margin-top:6px}
+.fph .photos:empty{display:none}
+.evlink{display:block;word-break:break-all;font-weight:600;color:var(--ink);margin:6px 0}
+.photobtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+select{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);width:100%}
+.tick{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.tick li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:6px 0;font-size:14px}
+.tick li b{white-space:nowrap}
+.tick li span{color:var(--muted)}
+.tick li.miss b{color:var(--warn)}
+nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+nav.bar .wrap{display:flex;gap:8px;padding:0}
+nav.bar .wrap>*{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw}
+.toast.show{opacity:1}
+.vehicle{font-weight:700;font-size:17px}
+.muted{color:var(--muted)}
+details summary{cursor:pointer;font-weight:600}
+.switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 0}
+.switch a{text-decoration:none;text-align:center;padding:9px 8px;border-radius:10px;border:1px solid var(--line-strong);color:var(--muted);font-size:14px;font-weight:600;background:var(--paper)}
+.switch a[aria-current]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.switch small{display:block;font:500 10px ui-monospace,Menlo,monospace;letter-spacing:.6px;text-transform:uppercase;opacity:.8}
+.fillsetup{margin-top:12px}.fillsetup ol{padding-left:20px;margin:8px 0;font-size:14px}.fillsetup li{margin:4px 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">Pickup handover<small>Share Bus · Step 1</small></div>
+  <div class="saved" id="saved"><i></i><span>Saved</span></div>
+</div></header>
+
+<main class="wrap">
+  <nav class="switch" aria-label="Share Bus forms">
+    <a href="./" aria-current="page"><small>Step 1</small>Pickup handover</a>
+    <a href="../equipment-list/"><small>Step 2</small>Equipment list</a>
+    <a href="../condition-report/"><small>Step 3</small>Before-trip report</a>
+  </nav>
+  <h1 id="title">Vehicle Condition Report After Trip</h1>
+  <p class="lede">Start here when you receive the bus and trailer. Draft answers and photos stay in this browser. You can start before the Zoho link arrives; after loading this page once, you can work offline.</p>
+
+  <section class="card" id="setup">
+    <h2>Load the current bus’s Step 1 link</h2>
+    <p class="sub">Open <b>Access Handover Form</b> from this bus’s email. Once it opens, copy the actual Zoho form address from your browser. Paste that address here, not the email’s tracking link.</p>
+    <div class="row">
+      <input type="url" id="prefill" placeholder="Paste the forms.zohopublic.com link" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="pasteBtn" type="button">Paste from clipboard</button>
+      <button id="loadBtn" type="button" class="primary">Load link</button>
+    </div>
+    <p class="note" id="loadedNote" hidden></p>
+    <p class="note warn" id="wrongNote" hidden></p>
+  </section>
+
+  <form id="form" autocomplete="off" onsubmit="return false"></form>
+
+  <section class="card" id="photoCard">
+    <h2>Other photos</h2>
+    <p class="sub">Photos for a particular question go with that question (use its Add photo button). Use this for anything else. Photos stay in this browser until you choose to share, save or publish them.</p>
+    <label class="q" for="photoArea">Photo of</label>
+    <select id="photoArea">
+      <option>Bus front</option><option>Bus back</option><option>Bus driver side</option><option>Bus passenger side</option>
+      <option>Windscreen</option><option>Trailer front</option><option>Trailer back</option><option>Trailer driver side</option>
+      <option>Trailer passenger side</option><option>Interior</option><option>Odometer / dash</option><option>Equipment</option><option>Other</option>
+    </select>
+    <div class="row" style="margin-top:8px">
+      <span class="btn primary photobtn">Take photo<input type="file" accept="image/*" capture="environment" id="camIn"></span>
+      <span class="btn photobtn">Choose photos<input type="file" accept="image/*" multiple id="pickIn"></span>
+    </div>
+    <div class="photos" id="photos"></div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" id="sharePhotos">Share / save all photos</button>
+    </div>
+  </section>
+
+  <section class="card" id="send">
+    <h2>Finish in Zoho</h2>
+    <p class="sub">Copy your answers, open the current bus’s Zoho form, then run <b>SB fill</b> and paste. Run it again on later pages if needed. Review the entries, including odometer, service mileage and any follow-up fields that appear, then submit in Zoho. This helper never submits the form.</p>
+    <p class="note">Photos stay on this phone unless you choose to publish an evidence page. Anyone with its link can view that page.</p>
+    <div id="keyBox" hidden>
+      <label class="q" for="upKey">Upload key (only needed once)</label>
+      <input type="text" id="upKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxxx-xxxxx-xxxxx-xxxxx">
+    </div>
+    <button type="button" class="primary" id="sendBtn" style="width:100%" >Publish photo evidence</button>
+    <p class="note" id="evStatus" hidden></p>
+    <div class="note" id="evResult" hidden>Photo evidence page for Jade:<a class="evlink" id="evLink" target="_blank" rel="noopener"></a>
+      <div class="row"><button type="button" id="evCopy">Copy link</button><button type="button" id="evShare">Share link</button></div></div>
+    <button type="button" id="openZoho" style="width:100%;margin-top:8px">Open this bus’s Zoho form</button>
+    <button type="button" id="copyFill" style="width:100%;margin-top:8px">Copy answers for Zoho</button>
+    <p class="note">Use <b>Copy answers for Zoho</b> again if Zoho resets. If the bookmark misses anything, use the review list or full text below.</p>
+    <details class="fillsetup">
+      <summary>Set up the SB fill bookmark (once per phone)</summary>
+      <ol>
+        <li>Tap <b>Copy bookmark code</b> below.</li>
+        <li>In Chrome, tap <b>⋮</b>, then the <b>☆</b> star to bookmark this page.</li>
+        <li>Tap <b>Edit</b> on the bar that pops up (or ⋮, Bookmarks, then long-press it and Edit).</li>
+        <li>Change the name to <b>SB fill</b>. Clear the URL box, paste the code and save. If you already have SB fill, just replace its URL.</li>
+        <li>To use it on the Zoho page, tap the address bar, type <b>SB fill</b> and tap the bookmark that comes up (the one with the star).</li>
+      </ol>
+      <button type="button" id="copyBm" style="width:100%">Copy bookmark code</button>
+    </details>
+    <p class="note warn" id="noBase" hidden>Load the prefilled link from the email first (step 1), so this knows which form to open.</p>
+    <p class="note">The review list is your backup if Zoho’s fields change. Compare the form before submitting.</p>
+    <ul class="tick" id="tickList"></ul>
+    <div class="row" style="margin-top:12px">
+      <button type="button" id="copyAll">Copy full report as text</button>
+    </div>
+    <details style="margin-top:14px">
+      <summary>Start a new report</summary>
+      <p class="help">Clears the answers and the loaded link. Photos stay until you delete them.</p>
+      <button type="button" class="danger" id="clearBtn">Clear answers</button>
+      <button type="button" class="danger" id="clearPhotos">Delete all photos</button>
+    </details>
+  </section>
+</main>
+
+<nav class="bar"><div class="wrap">
+  <button type="button" id="jumpSend" class="primary">Review / open Zoho</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script src="../shared/sharebus-evidence.js"></script>
+<script>
+'use strict';
+const YN = ['Yes','No'];
+const SECTIONS = [
+  {
+    "title": "At pickup",
+    "fields": [
+      {
+        "id": "vehiclename",
+        "label": "Vehicle Name",
+        "type": "text",
+        "short": "Vehicle Name"
+      },
+      {
+        "id": "email",
+        "label": "Your Email",
+        "type": "email",
+        "short": "Your Email"
+      },
+      {
+        "id": "pickup",
+        "label": "Please tick once complete",
+        "type": "checks",
+        "short": "Please tick once complete",
+        "options": [
+          "Go to drop off location to pick up keys and vehicle from the group",
+          "Collect the credit card and receipts folder from the group",
+          "Ask the group if there is anything they are aware needs fixing, replacing, or repairing",
+          "Ask the group for any feedback",
+          "Inform the group that they will receive their deposit in 14 days (7 days for checking, 7 days for app to process refund)"
+        ]
+      },
+      {
+        "id": "group",
+        "label": "Comments from group at drop off",
+        "type": "long",
+        "short": "Comments from group at drop off"
+      },
+      {
+        "id": "state",
+        "label": "Comments on state of bus at drop off",
+        "type": "long",
+        "short": "Comments on state of bus at drop off"
+      },
+      {
+        "id": "receipts",
+        "label": "Are the receipts in the blue folder all for fuel or national parks?",
+        "type": "yn",
+        "short": "Are the receipts in the blue folder all for fuel or national parks?"
+      }
+    ]
+  },
+  {
+    "title": "Bus exterior damage",
+    "fields": [
+      {
+        "id": "vehicle_front",
+        "label": "Is there any exterior damage to the vehicle front?",
+        "type": "long",
+        "short": "Is there any exterior damage to the vehicle front?"
+      },
+      {
+        "id": "vehicle_driver_side",
+        "label": "Is there any exterior damage to the vehicle driver side?",
+        "type": "long",
+        "short": "Is there any exterior damage to the vehicle driver side?"
+      },
+      {
+        "id": "vehicle_back",
+        "label": "Is there any exterior damage to the vehicle back?",
+        "type": "long",
+        "short": "Is there any exterior damage to the vehicle back?"
+      },
+      {
+        "id": "vehicle_passenger_side",
+        "label": "Is there any exterior damage to the vehicle passenger side?",
+        "type": "long",
+        "short": "Is there any exterior damage to the vehicle passenger side?"
+      },
+      {
+        "id": "vehicle_new",
+        "label": "Was there additional damage to the bus after this trip?",
+        "type": "yn",
+        "short": "Was there additional damage to the bus after this trip?"
+      }
+    ]
+  },
+  {
+    "title": "Trailer exterior damage",
+    "fields": [
+      {
+        "id": "trailer_front",
+        "label": "Is there any exterior damage to the trailer front?",
+        "type": "long",
+        "short": "Is there any exterior damage to the trailer front?"
+      },
+      {
+        "id": "trailer_driver_side",
+        "label": "Is there any exterior damage to the trailer driver side?",
+        "type": "long",
+        "short": "Is there any exterior damage to the trailer driver side?"
+      },
+      {
+        "id": "trailer_back",
+        "label": "Is there any exterior damage to the trailer back?",
+        "type": "long",
+        "short": "Is there any exterior damage to the trailer back?"
+      },
+      {
+        "id": "trailer_passenger_side",
+        "label": "Is there any exterior damage to the trailer passenger side?",
+        "type": "long",
+        "short": "Is there any exterior damage to the trailer passenger side?"
+      },
+      {
+        "id": "trailer_new",
+        "label": "Was there additional damage to the trailer after this trip?",
+        "type": "yn",
+        "short": "Was there additional damage to the trailer after this trip?"
+      }
+    ]
+  },
+  {
+    "title": "Doors, keys and windscreen",
+    "fields": [
+      {
+        "id": "sliding",
+        "label": "Does the sliding door of the bus and esky slide well?",
+        "type": "yn",
+        "short": "Does the sliding door of the bus and esky slide well?"
+      },
+      {
+        "id": "trailer_doors",
+        "label": "Do the trailer doors open easily and do the locks work properly?",
+        "type": "yn",
+        "short": "Do the trailer doors open easily and do the locks work properly?"
+      },
+      {
+        "id": "door_repair",
+        "label": "What needs to be done to fix the trailer doors/ locks?",
+        "type": "long",
+        "short": "What needs to be done to fix the trailer doors/ locks?"
+      },
+      {
+        "id": "windscreen",
+        "label": "Is there any damage on the windscreen?",
+        "type": "yn",
+        "short": "Is there any damage on the windscreen?"
+      },
+      {
+        "id": "hitch",
+        "label": "What needs to be done to fix the trailer hitch/attachment?",
+        "type": "long",
+        "short": "What needs to be done to fix the trailer hitch/attachment?"
+      },
+      {
+        "id": "keys",
+        "label": "Are all keys in good condition?",
+        "type": "checks",
+        "short": "Are all keys in good condition?",
+        "options": [
+          "The main set of keys has the car key, wheel clamp key, and trailer key",
+          "The spare set of keys is in the lockbox underneath the trailer",
+          "The lockbox underneath the trailer has cloth tape over the front"
+        ]
+      },
+      {
+        "id": "windscreen_repair",
+        "label": "Does the windscreen need to be repaired or replaced?",
+        "type": "yn",
+        "short": "Does the windscreen need to be repaired or replaced?"
+      }
+    ]
+  },
+  {
+    "title": "Equipment checks",
+    "fields": [
+      {
+        "id": "stove",
+        "label": "Is the gas stove working?",
+        "type": "yn",
+        "short": "Is the gas stove working?"
+      },
+      {
+        "id": "connections",
+        "label": "Do both gas bottles have the correct connection?",
+        "type": "yn",
+        "short": "Do both gas bottles have the correct connection?"
+      },
+      {
+        "id": "tents",
+        "label": "Are the tents in good condition and clean?",
+        "type": "yn",
+        "short": "Are the tents in good condition and clean?"
+      },
+      {
+        "id": "mattresses",
+        "label": "Are the mattresses in good condition and clean?",
+        "type": "yn",
+        "short": "Are the mattresses in good condition and clean?"
+      }
+    ]
+  },
+  {
+    "title": "Mechanical and service checks",
+    "fields": [
+      {
+        "id": "mechanical",
+        "label": "Mechanical Check",
+        "type": "checks",
+        "short": "Mechanical Check",
+        "options": [
+          "Oil levels are good",
+          "Coolant levels are good",
+          "All lights and indicators on the bus are working",
+          "All lights and indicators on the trailer are working",
+          "The bus has been serviced in the last 10,000 kms"
+        ]
+      },
+      {
+        "id": "odometer",
+        "label": "Odometer",
+        "type": "text",
+        "short": "Odometer"
+      },
+      {
+        "id": "last_service",
+        "label": "Last service odometer",
+        "type": "text",
+        "short": "Last service odometer",
+        "help": "Check this value in Zoho; it may be prefilled."
+      },
+      {
+        "id": "since_service",
+        "label": "Kms since last service",
+        "type": "text",
+        "short": "Kms since last service",
+        "help": "Check the calculated or prefilled value in Zoho."
+      },
+      {
+        "id": "service",
+        "label": "Does the vehicle require a service?",
+        "type": "yn",
+        "short": "Does the vehicle require a service?"
+      }
+    ]
+  },
+  {
+    "title": "Tyres and cleaning",
+    "fields": [
+      {
+        "id": "tyres",
+        "label": "Tyre Check",
+        "type": "checks",
+        "short": "Tyre Check",
+        "options": [
+          "Spare tyre is in good condition",
+          "Spare tyre is the correct size",
+          "The spare bus tyre has \"bus\" spray painted on",
+          "The spare trailer tyre has \"trailer\" spray painted on",
+          "Do you all of the tyres on the trailer have sufficient tread and are in good condition?",
+          "Do you all of the tyres on the bus have sufficient tread and are in good condition?"
+        ]
+      },
+      {
+        "id": "clean",
+        "label": "Is the bus clean?",
+        "type": "checks",
+        "short": "Is the bus clean?",
+        "options": [
+          "External bus is clean",
+          "External trailer is clean",
+          "Drivers cabin is clean",
+          "Drivers cabin floor is clean",
+          "Passenger area seats are clean",
+          "Passenger area floor is clean",
+          "Passenger area internal doors are clean",
+          "Internal trailer is clean",
+          "Gas stove, gas stove holder, and camping butane stove are clean",
+          "Windows and mirrors are clean"
+        ]
+      }
+    ]
+  },
+  {
+    "title": "To do",
+    "sub": "These notes are for your draft. Copy into the matching follow-up fields in Zoho if shown.",
+    "fields": [
+      {
+        "id": "todo",
+        "label": "To-do notes",
+        "type": "long",
+        "short": "To-do notes"
+      }
+    ]
+  }
+];
+const FIELDS = SECTIONS.flatMap(s => s.fields);
+const NO_PHOTO = ['vehiclename', 'email'];
+const KEY = 'sharebus-step1-v1';
+
+/* ---------- storage ---------- */
+let state = {v:{}, base:'', loadedAt:''};
+const $ = s => document.querySelector(s);
+const savedEl = $('#saved');
+function lsGet(){ try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e){ return null; } }
+function persist(){
+  state.savedAt = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(state)); savedEl.classList.remove('off'); savedEl.querySelector('span').textContent = 'Saved'; }
+  catch(e){ savedEl.classList.add('off'); savedEl.querySelector('span').textContent = 'Not saving!'; }
+}
+const loaded = lsGet(); if (loaded && loaded.v) state = loaded;
+
+/* ---------- render ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderForm(){
+  const form = $('#form'); let html = '';
+  SECTIONS.forEach((s, si) => {
+    html += `<section class="card"><h2>${esc(s.title)}</h2>${s.sub ? `<p class="sub">${esc(s.sub)}</p>` : ''}`;
+    s.fields.forEach(f => {
+      const v = state.v[f.id];
+      html += `<div class="field" data-f="${f.id}">`;
+      if (f.type === 'text' || f.type === 'email') {
+        html += `<label class="q" for="f_${f.id}">${esc(f.label)}</label><input type="${f.type}" id="f_${f.id}" data-k="${f.id}" value="${esc(v || '')}" ${['odometer','last_service','since_service'].includes(f.id)?'inputmode="numeric"':''} autocapitalize="${f.type==='email'?'off':'sentences'}">`;
+      } else if (f.type === 'long') {
+        html += `<label class="q" for="f_${f.id}">${esc(f.label)}</label><textarea id="f_${f.id}" data-k="${f.id}" rows="3">${esc(v || '')}</textarea>`;
+      } else if (f.type === 'yn') {
+        html += `<span class="q">${esc(f.label)}</span><div class="yn">` + YN.map(o =>
+          `<label><input type="radio" name="${f.id}" data-k="${f.id}" value="${o}" ${v===o?'checked':''}>${o}</label>`).join('') + `</div>`;
+      } else if (f.type === 'checks') {
+        const arr = Array.isArray(v) ? v : [];
+        html += `<span class="q">${esc(f.label)}</span><div class="checks">` + f.options.map(o =>
+          `<label><input type="checkbox" data-k="${f.id}" value="${esc(o)}" ${arr.includes(o)?'checked':''}>${esc(o)}</label>`).join('') + `</div>`;
+      }
+      if (f.help) html += `<p class="help">${esc(f.help)}</p>`;
+      if (!NO_PHOTO.includes(f.id)) html += `<div class="fph" data-pf="${f.id}"><span class="btn photobtn"><span class="lbl">Add photo</span><input type="file" accept="image/*" multiple data-pf="${f.id}" aria-label="Add photo"></span><div class="photos"></div></div>`;
+      html += `</div>`;
+    });
+    html += `</section>`;
+  });
+  form.innerHTML = html;
+  const vn = state.v.vehiclename;
+  $('#title').textContent = vn ? vn : 'Vehicle Condition Report After Trip';
+  renderLoaded(); renderTick(); setTimeout(renderPhotos, 0);
+}
+function readField(id){
+  const f = FIELDS.find(x => x.id === id);
+  if (f.type === 'yn') { const c = document.querySelector(`input[name="${id}"]:checked`); return c ? c.value : ''; }
+  if (f.type === 'checks') return [...document.querySelectorAll(`input[type=checkbox][data-k="${id}"]:checked`)].map(i => i.value);
+  return document.getElementById('f_' + id).value;
+}
+$('#form').addEventListener('input', e => {
+  const k = e.target.dataset.k; if (!k) return;
+  state.v[k] = readField(k); persist();
+  if (k === 'vehiclename') $('#title').textContent = state.v[k] || 'Vehicle Condition Report After Trip';
+  renderTick();
+});
+$('#form').addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; state.v[k] = readField(k); persist(); renderTick(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persist(); });
+window.addEventListener('pagehide', persist);
+
+/* ---------- prefill link ---------- */
+function loadLink(raw){
+  let u; try { u = new URL((raw || '').trim()); } catch (_) { toast('Paste the Zoho form address first'); return; }
+  const note = $('#wrongNote');
+  note.hidden = true;
+  if (u.protocol !== 'https:' || u.hostname !== 'forms.zohopublic.com' || u.port || u.username || u.password ||
+      !/\/form\/[^/]*(?:step1|aftertrip)[^/]*\/(?:formperma|entry)\//i.test(u.pathname) ||
+      /step2|step3|beforetrip|equipment/i.test(u.pathname)) {
+    note.textContent = 'This is not a direct Step 1 After Trip Zoho link. Open Access Handover Form in the email first, then copy the resulting forms.zohopublic.com address.';
+    note.hidden = false;
+    return;
+  }
+  const name = [...u.searchParams].find(([k]) => k.toLowerCase().replace(/[^a-z]/g,'') === 'vehiclename')?.[1];
+  if ((state.base && state.base !== u.href) || (name && state.v.vehiclename && name.trim().toLowerCase() !== state.v.vehiclename.trim().toLowerCase())) {
+    note.textContent = 'This draft may belong to a different pickup. Copy or finish it first, then use Start a new report before loading the new link.';
+    note.hidden = false;
+    return;
+  }
+  if (name && !state.v.vehiclename) state.v.vehiclename = name;
+  const email = u.searchParams.get('email');
+  if (email && !state.v.email) state.v.email = email;
+  state.base = u.href; state.loadedAt = new Date().toISOString();
+  persist(); renderForm(); $('#prefill').value = '';
+  toast('Step 1 link loaded. Check the vehicle before submitting.');
+}
+function renderLoaded(){
+  const n = $('#loadedNote');
+  if (state.loadedAt) {
+    n.hidden = false;
+    n.textContent = `Link loaded ${new Date(state.loadedAt).toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}. Your edits below are saved on top of it.`;
+  } else n.hidden = true;
+}
+$('#loadBtn').onclick = () => loadLink($('#prefill').value);
+$('#pasteBtn').onclick = async () => {
+  try { const t = await navigator.clipboard.readText(); $('#prefill').value = t; loadLink(t); }
+  catch(e){ toast('Long-press the box and choose Paste instead'); $('#prefill').focus(); }
+};
+/* ---------- export ---------- */
+function zohoUrl(){ return state.base; }
+function renderTick(){
+  const ul = $('#tickList'); let html = '';
+  FIELDS.filter(f => !f.param).forEach(f => {
+    const v = state.v[f.id];
+    if (f.type === 'yn') html += `<li class="${v?'':'miss'}"><span>${esc(f.short)}</span><b>${esc(v || 'not answered')}</b></li>`;
+    else if (f.type === 'checks') {
+      const arr = Array.isArray(v) ? v : [];
+      const left = f.options.filter(o => !arr.includes(o));
+      html += `<li class="${left.length?'miss':''}"><span>${esc(f.short)}</span><b>${arr.length}/${f.options.length} ticked</b></li>`;
+      if (left.length) html += `<li><span style="font-size:12px">Not ticked: ${esc(left.join('; '))}</span></li>`;
+    } else if (f.type === 'long' || f.type === 'text' || f.type === 'email') {
+      html += `<li><span>${esc(f.short)}: ${esc(v || 'none')}</span>${v ? `<button type="button" data-copy="${f.id}" style="min-height:34px;padding:4px 10px;font-size:13px">Copy</button>` : ''}</li>`;
+    }
+  });
+  ul.innerHTML = html;
+  $('#noBase').hidden = !!state.base;
+}
+function fillPayload(){
+  // Fields the link can't fill, matched in Zoho by question text. Kept short for the phone's paste box.
+  const f = [];
+  FIELDS.forEach(x => {
+    if (['todo','last_service','since_service'].includes(x.id)) return;
+    const v = state.v[x.id];
+    if (v === undefined || v === '') return;
+    f.push([SBEvidence.labelKey(x.label), v]);
+  });
+  return 'SB1' + JSON.stringify({f});
+}
+$('#copyFill').onclick = () => copy(fillPayload());
+$('#copyBm').onclick = () => copy(SBEvidence.BOOKMARKLET);
+$('#tickList').addEventListener('click', e => { const id = e.target.dataset.copy; if (id) copy(state.v[id] || ''); });
+$('#openZoho').onclick = () => {
+  if (!state.base) { $('#noBase').hidden = false; $('#setup').scrollIntoView({behavior:'smooth'}); toast('Load the link from the email first'); return; }
+  persist(); window.open(zohoUrl(), '_blank', 'noopener');
+};
+function reportText(){
+  const out = [`Vehicle Condition Report After Trip`, state.v.vehiclename || '', ''];
+  FIELDS.forEach(f => {
+    if (f.id === 'vehiclename') return;
+    const v = state.v[f.id];
+    if (f.type === 'checks') { const arr = Array.isArray(v)?v:[]; out.push(f.label); f.options.forEach(o => out.push(`  [${arr.includes(o)?'x':' '}] ${o}`)); }
+    else out.push(`${f.label}\n  ${(v || '').toString().replace(/\n/g,'\n  ') || '(blank)'}`);
+  });
+  return out.join('\n');
+}
+$('#copyAll').onclick = () => copy(reportText());
+$('#jumpSend').onclick = () => $('#send').scrollIntoView({behavior:'smooth'});
+$('#clearBtn').onclick = e => {
+  const b = e.currentTarget;
+  if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Tap again to clear'; setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Clear answers'; }, 4000); return; }
+  state = {v:{}, base:'', loadedAt:''}; persist(); renderForm(); showEvidence(); b.classList.remove('armed'); b.textContent = 'Clear answers'; toast('Cleared'); window.scrollTo(0,0);
+};
+
+async function copy(t){
+  try { await navigator.clipboard.writeText(t); toast('Copied'); }
+  catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); toast('Copied');}catch(_){toast('Copy failed');} ta.remove(); }
+}
+let tt; function toast(m){ const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2600); }
+
+/* ---------- photos (IndexedDB, via ../shared/sharebus-evidence.js) ---------- */
+const photos = SBEvidence.store('sharebus-step1-photos');
+async function addPhotos(files, area, f){
+  for (const file of files) {
+    const blob = await SBEvidence.shrink(file);
+    await photos.put({id: SBEvidence.newId(), area, f: f || '', ts: Date.now(), blob});
+  }
+  renderPhotos(); toast(files.length > 1 ? `${files.length} photos saved` : 'Photo saved');
+}
+let urls = [];
+const fig = (p, u) => `<figure><img src="${u}" alt="${esc(p.area)}" loading="lazy"><figcaption>${esc(p.area)}</figcaption><button type="button" data-del="${p.id}" aria-label="Delete photo">×</button></figure>`;
+async function renderPhotos(){
+  urls.forEach(URL.revokeObjectURL); urls = [];
+  let list = []; try { list = await photos.all(); } catch(e){}
+  const by = {}; let general = '';
+  list.forEach(p => { const u = URL.createObjectURL(p.blob); urls.push(u);
+    if (p.f && document.querySelector(`.fph[data-pf="${p.f}"]`)) (by[p.f] = by[p.f] || []).push(fig(p, u)); else general += fig(p, u); });
+  document.querySelectorAll('.fph').forEach(el => {
+    const n = (by[el.dataset.pf] || []).length;
+    el.querySelector('.photos').innerHTML = (by[el.dataset.pf] || []).join('');
+    el.querySelector('.lbl').textContent = n ? `Add photo (${n})` : 'Add photo';
+  });
+  $('#photos').innerHTML = general;
+  $('#sharePhotos').textContent = list.length ? `Share / save all ${list.length} photos` : 'Share / save all photos';
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-del]'); if (!t) return;
+  if (t.dataset.armed !== '1') { t.dataset.armed = '1'; t.textContent = '?'; t.style.background = 'var(--warn)'; setTimeout(() => { t.dataset.armed=''; t.textContent='×'; t.style.background=''; }, 3000); return; }
+  await photos.del(t.dataset.del); renderPhotos();
+});
+$('#form').addEventListener('change', e => {
+  const f = e.target.dataset.pf; if (!f || !e.target.files || !e.target.files.length) return;
+  const fd = FIELDS.find(x => x.id === f);
+  addPhotos([...e.target.files], fd.short || fd.label, f); e.target.value = '';
+});
+$('#camIn').onchange = e => { if (e.target.files.length) addPhotos([...e.target.files], $('#photoArea').value); e.target.value = ''; };
+$('#pickIn').onchange = e => { if (e.target.files.length) addPhotos([...e.target.files], $('#photoArea').value); e.target.value = ''; };
+function fname(p, i){
+  const v = (state.v.vehiclename || 'bus').split('(')[0].trim().replace(/\W+/g,'-');
+  return `${v}-${SBEvidence.ymd(new Date(p.ts))}-${String(i+1).padStart(2,'0')}-${p.area.replace(/\W+/g,'-')}.jpg`;
+}
+$('#sharePhotos').onclick = async () => {
+  const list = await photos.all();
+  if (!list.length) { toast('No photos yet'); return; }
+  const files = list.map((p,i) => new File([p.blob], fname(p,i), {type:'image/jpeg'}));
+  if (navigator.canShare && navigator.canShare({files})) {
+    try { await navigator.share({files, title: (state.v.vehiclename || 'Bus') + ' condition photos'}); return; }
+    catch(e){ if (e.name === 'AbortError') return; }
+  }
+  for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); await new Promise(r => setTimeout(r, 350)); }
+};
+$('#clearPhotos').onclick = async e => {
+  const b = e.currentTarget;
+  if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Tap again to delete all'; setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Delete all photos'; }, 4000); return; }
+  await photos.clear(); b.classList.remove('armed'); b.textContent = 'Delete all photos'; renderPhotos(); toast('Photos deleted');
+};
+
+/* ---------- evidence page + send ---------- */
+function showKeyBox(){ $('#keyBox').hidden = !!SBEvidence.getKey(); }
+$('#upKey').addEventListener('change', e => { SBEvidence.setKey(e.target.value); });
+function fieldAnswer(f){
+  const v = state.v[f.id];
+  if (Array.isArray(v)) return v.length ? 'Ticked: ' + v.join('; ') : 'Nothing ticked';
+  return v || '';
+}
+async function buildEvidence(){
+  const list = await photos.all(); if (!list.length) return null;
+  const rows = [];
+  FIELDS.forEach(f => { const ps = list.filter(p => p.f === f.id); if (ps.length) rows.push({desc: f.label, photos: ps}); });
+  const areas = [...new Set(list.filter(p => !p.f || !FIELDS.some(f => f.id === p.f)).map(p => p.area))];
+  areas.forEach(a => rows.push({desc: a, photos: list.filter(p => (!p.f || !FIELDS.some(f => f.id === p.f)) && p.area === a)}));
+  const st = $('#evStatus'); st.hidden = false;
+  persist();
+  const url = await SBEvidence.publish({kind: 'handover-' + (state.evidenceId ||= Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2,'0')).join('')) + '-', title: 'Share Bus pickup photos',
+    subtitle:`Vehicle Condition Report After Trip, ${new Date().toLocaleDateString('en-AU',{timeZone:'Australia/Melbourne',weekday:'long',day:'numeric',month:'long',year:'numeric'})}. ${list.length} photo${list.length === 1 ? '' : 's'}.`,
+    rows, onProgress: m => st.textContent = m});
+  st.hidden = true;
+  state.evidenceUrl = url; persist(); showEvidence(); return url;
+}
+function showEvidence(){
+  if (!state.evidenceUrl) { $('#evResult').hidden = true; return; }
+  $('#evResult').hidden = false; $('#evLink').href = state.evidenceUrl; $('#evLink').textContent = state.evidenceUrl;
+}
+$('#evCopy').onclick = () => copy(state.evidenceUrl || '');
+$('#evShare').onclick = async () => { const u = state.evidenceUrl; if (!u) return; if (navigator.share) { try { await navigator.share({title:'Condition photos', url:u}); return; } catch(e){ if (e.name === 'AbortError') return; } } copy(u); };
+$('#sendBtn').onclick = async e => {
+  const b = e.currentTarget;
+  const n = (await photos.all()).length;
+  if (!n) { toast('No photos to publish'); return; }
+  if (!window.confirm('Publish an evidence page anyone with the link can view?')) return;
+  if (!SBEvidence.getKey()) { const k = $('#upKey').value.trim(); if (!k) { $('#keyBox').hidden = false; $('#upKey').focus(); toast('Enter the upload key first'); return; } SBEvidence.setKey(k); }
+  b.disabled = true;
+  try { await buildEvidence(); toast('Photo page ready'); }
+  catch(err){ $('#evStatus').hidden = false; $('#evStatus').textContent = err.message; }
+  finally { b.disabled = false; }
+};
+showKeyBox(); showEvidence();
+
+/* ---------- go ---------- */
+renderForm();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@
 //   GET /evidence/<name>/<file>.jpg       a photo
 // <name> is yyyymmdd + "condition" or "equipment" + "evidence", e.g. 20261129conditionevidence.
 
-const NAME = /^\d{8}(condition|equipment)evidence$/;
+const NAME = /^\d{8}(condition|equipment|handover-[0-9a-f]{16}-)evidence$/;
 const FILE = /^[a-z0-9-]{1,80}\.jpg$/;
 const MAX_PHOTO = 8 * 1024 * 1024;
 
