@@ -19,6 +19,19 @@
     // SHA-256 of the upload key the Share Bus pages send. The key itself is not in this repo.
     "UPLOAD_KEY_SHA256": "c364382856b8bee368854447a5755fc8881e9bd8289689891717def01ba0605c"
   },
+  // Settings for PR preview builds (`npx wrangler preview`). Previews don't inherit the
+  // production settings above, so they get their own empty R2 buckets and never touch
+  // production files. Secrets aren't set for previews, so /planit/ there has no passcode
+  // and Planit uploads are refused.
+  "previews": {
+    "vars": {
+      "UPLOAD_KEY_SHA256": "c364382856b8bee368854447a5755fc8881e9bd8289689891717def01ba0605c"
+    },
+    "r2_buckets": [
+      { "binding": "EVIDENCE", "bucket_name": "sharebus-evidence-preview" },
+      { "binding": "PLANIT", "bucket_name": "planit-files-preview" }
+    ]
+  },
   "routes": [
     { "pattern": "projects.jdunne.au", "custom_domain": true }
   ]
