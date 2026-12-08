@@ -72,6 +72,15 @@ h1{font:800 clamp(34px,6vw,58px) Manrope,sans-serif;letter-spacing:-2px;line-hei
 .tag{font:500 11px 'DM Mono',monospace;color:var(--faint)}
 .section-head.second{margin-top:44px}
 
+/* game development */
+.game-section{margin:34px 0 0;padding:clamp(15px,2.4vw,24px);background:var(--tint);border:1px solid var(--line-strong);border-radius:20px}
+.game-section .section-head{margin:0 0 14px;padding:0;border:0}
+.game-section .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.game-section .card{min-height:0}
+.game-section .game-detail{margin-top:10px}
+@media(max-width:860px){.game-section .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.game-section .grid{grid-template-columns:minmax(0,1fr)}}
+
 /* footer */
 footer{margin-top:72px;border-top:1px solid var(--line);padding:22px 0 40px;font:500 11px 'DM Mono',monospace;letter-spacing:.4px;color:var(--faint)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
@@ -140,7 +149,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:un
         </a>
       </li>
     </ul>
-    <div class="section-head second"><h2>In progress</h2><span>13 in the works</span></div>
+    <div class="section-head second"><h2>In progress</h2><span>11 in the works</span></div>
     <ul class="grid" id="in-progress">
       <li>
         <a class="card" href="./planit/" aria-label="Open Planit">
@@ -154,22 +163,6 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:un
           <p>A step-by-step guide for Victorian owner-builders, built with Kate and Nick. Project files and a clickable mock-up (working name Waybook).</p>
           <div class="card-foot">
             <span class="addr">projects.jdunne.au/planit</span>
-            <span class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
-          </div>
-        </a>
-      </li>
-      <li>
-        <a class="card" href="./soulpunk.html" aria-label="Open the Soulpunk design pillars">
-          <div class="card-top">
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v10l-7 4-7-4V7z"/><path d="M12 8l3 4-3 4-3-4z"/></svg>
-            </span>
-            <span class="status wip"><i class="dot"></i>In progress</span>
-          </div>
-          <h3>Soulpunk</h3>
-          <p>Design pillars for an original MMO where neon megacities and old magic collide, with a deep costume creator and builds you tune yourself.</p>
-          <div class="card-foot">
-            <span class="addr">projects.jdunne.au/soulpunk.html</span>
             <span class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
           </div>
         </a>
@@ -283,21 +276,6 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:un
         <div class="card static">
           <div class="card-top">
             <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M12 3c5 4 5 14 0 18-5-4-5-14 0-18zM12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg>
-            </span>
-            <span class="status wip"><i class="dot"></i>In progress</span>
-          </div>
-          <h3>Globe</h3>
-          <p>A local City of Heroes project experimenting with characters driven by Computer Inference (Cinf).</p>
-          <div class="card-foot">
-            <span class="tag">Game project</span>
-          </div>
-        </div>
-      </li>
-      <li>
-        <div class="card static">
-          <div class="card-top">
-            <span class="icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14v14H5zM5 10h14M8 4v4M16 4v4M9 15l2 2 4-4"/></svg>
             </span>
             <span class="status wip"><i class="dot"></i>Concept</span>
@@ -340,6 +318,58 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:un
         </div>
       </li>
     </ul>
+    <section class="game-section" id="game-development" aria-labelledby="game-development-title">
+      <div class="section-head"><h2 id="game-development-title">Game Development</h2><span>3 projects</span></div>
+      <ul class="grid">
+      <li>
+        <div class="card static">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M12 3c5 4 5 14 0 18-5-4-5-14 0-18zM12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg>
+            </span>
+            <span class="status wip"><i class="dot"></i>In progress</span>
+          </div>
+          <h3>Superhero MMORPG adjacent</h3>
+          <p>City of Heroes lore, character builds and backstories.</p>
+          <p class="game-detail"><strong>Globe:</strong> A local City of Heroes project experimenting with characters driven by Computer Inference (Cinf).</p>
+          <div class="card-foot">
+            <span class="tag">City of Heroes &middot; Globe</span>
+          </div>
+        </div>
+      </li>
+      <li>
+        <a class="card" href="./soulpunk.html" aria-label="Open the Soulpunk design pillars">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v10l-7 4-7-4V7z"/><path d="M12 8l3 4-3 4-3-4z"/></svg>
+            </span>
+            <span class="status wip"><i class="dot"></i>In progress</span>
+          </div>
+          <h3>Soulpunk</h3>
+          <p>Design pillars for an original MMO where neon megacities and old magic collide, with a deep costume creator and builds you tune yourself.</p>
+          <div class="card-foot">
+            <span class="addr">projects.jdunne.au/soulpunk.html</span>
+            <span class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+          </div>
+        </a>
+      </li>
+      <li>
+        <div class="card static">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 12v9m0-9 8-4.5M12 12 4 7.5"/></svg>
+            </span>
+            <span class="status wip"><i class="dot"></i>Concept</span>
+          </div>
+          <h3>4x turn based strategy project</h3>
+          <p>An early concept for a turn-based 4X strategy game.</p>
+          <div class="card-foot">
+            <span class="tag">Strategy game</span>
+          </div>
+        </div>
+      </li>
+      </ul>
+    </section>
     <p class="note">More projects will appear here as they go live.</p>
   </main>
 </div>
